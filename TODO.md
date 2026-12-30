@@ -28,7 +28,7 @@ Legend: `[x]` done and checked on the DGX Spark · `[~]` in progress · `[ ]` no
 - [x] Memory page
 - [x] Compare objects part by part; one calibrated scale for all features
 - [x] Benchmark 1: which feature recognises an object again
-- [~] Benchmark 2: the whole pipeline around an occlusion, also 10 minutes later with a restarted tracker
+- [x] Benchmark 2: the whole pipeline around an occlusion, also 10 minutes later with a restarted tracker
 
 ## Phase 3 - Refinement and evaluation
 - [x] Active contours: Kass, GAC, morphological GAC, Chan-Vese

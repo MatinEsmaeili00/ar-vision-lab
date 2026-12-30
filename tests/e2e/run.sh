@@ -16,6 +16,6 @@ docker run -d --name $NAME $U $([ "${SEGMENTER:-sam3}" = mock ] || echo --gpus a
 [ -s "$WORK/cup.mjpeg" ] || docker run --rm $U -v "$PWD:/t:ro" -v "$WORK:/w" ar-vision-lab:latest python /t/make_camera_clip.py /w/cup.mjpeg portrait
 cp package.json ./*.mjs "$WORK/"
 timeout 120 bash -c "until curl -fs http://127.0.0.1:$PORT/api/health | grep -q '\"ready\":true'; do sleep 1; done"
-docker run --rm $U --network host --ipc host -v "$WORK:/w" -v "$OUT:/out" -w /w -e BASE="http://127.0.0.1:$PORT" -e TOKEN="$TOKEN" -e SCRIPT="${SCRIPT:-run.mjs}" \
+docker run --rm $U --network host --ipc host -v "$WORK:/w" -v "$OUT:/out" -w /w -e BASE="http://127.0.0.1:$PORT" -e TOKEN="$TOKEN" -e SCRIPT="${SCRIPT:-run.mjs}" -e MINUTES="${MINUTES:-5}" \
   mcr.microsoft.com/playwright:v1.62.0-noble bash -c '[ -d node_modules/playwright ] || npm i --silent --no-audit --no-fund; node ${SCRIPT:-run.mjs}'
 echo "pictures: $OUT"

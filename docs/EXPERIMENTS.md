@@ -141,9 +141,38 @@ which was then done on the training videos only (next section).
 ### 2. How the features are read out
 
 <!-- table: readout -->
+| Feature | Visible: average | Visible: parts | 60 % covered: average | 60 % covered: parts | Other light: average | Other light: parts |
+|---|---|---|---|---|---|---|
+| diffusion t=1 block=0 | 0.43 | 0.44 | 0.20 | 0.22 | 0.40 | 0.42 |
+| diffusion t=1 block=1 | 0.70 | 0.76 | 0.38 | 0.47 | 0.68 | 0.76 |
+| diffusion t=1 block=2 | 0.77 | 0.87 | 0.46 | 0.57 | 0.60 | 0.78 |
+| diffusion t=101 block=0 | 0.45 | 0.48 | 0.22 | 0.22 | 0.48 | 0.51 |
+| diffusion t=101 block=1 | 0.71 | 0.74 | 0.38 | 0.51 | 0.65 | 0.74 |
+| diffusion t=101 block=2 | 0.76 | 0.85 | 0.47 | 0.54 | 0.60 | 0.79 |
+| diffusion t=261 block=0 | 0.47 | 0.53 | 0.22 | 0.23 | 0.47 | 0.49 |
+| diffusion t=261 block=1 | 0.60 | 0.70 | 0.39 | 0.51 | 0.59 | 0.70 |
+| diffusion t=261 block=2 | 0.74 | 0.80 | 0.44 | 0.56 | 0.59 | 0.75 |
+| dinov2 | 0.85 | 0.90 | 0.67 | 0.78 | 0.84 | 0.89 |
+| clip | 0.89 | 0.92 | 0.59 | 0.77 | 0.86 | 0.91 |
+
+Run: [`20261230-073512-ablation-settings`](../research/results/20261230-073512-ablation-settings/)
 <!-- end -->
 
-TODO-2
+Share of questions with the right object first, on the 60 training videos.
+
+- **"Parts" beats "average" for every feature.** Averaging a feature map over the object hides much of
+  what it knows. With parts, every cell of the object looks for its best partner in the stored view, so
+  a covered half does not spoil the rest.
+- **Diffusion depends most on the settings.** The usual ones (t = 261, block 1, average) reach 60 %;
+  almost no noise, a later block and parts reach 87 %. The app uses the best ones, so the comparison
+  above shows diffusion at its best among these settings.
+- **Combinations** ([`ablation-combined`](../research/results/20261230-073813-ablation-combined/)): color +
+  DINOv2 + CLIP is the most even one (95 / 89 / 92 %). Color + diffusion falls to 60 % in other light,
+  color + CLIP only to 88 %.
+- **The background is a trap** ([`ablation-background`](../research/results/20261230-074041-ablation-background/)).
+  Leaving it in the picture lifts CLIP from 92 to 97 %. But in a video the background stays the same, so
+  this recognises the place and not the object. The app blanks the background out, because objects get
+  carried around.
 
 ### 3. The whole pipeline
 

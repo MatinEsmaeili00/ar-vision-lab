@@ -1,0 +1,47 @@
+{
+ "id": "20261230-073813-ablation-combined",
+ "kind": "ablation-combined",
+ "title": "Reading out the features: ablation",
+ "created": 1798616293.408736,
+ "status": "done",
+ "config": {
+  "primary": "combined",
+  "combine": [
+   "color_hist",
+   "dinov2",
+   "clip"
+  ],
+  "compare": [],
+  "crop_size": 512,
+  "context": 0.15,
+  "mask_background": true,
+  "readout": "parts",
+  "diffusion_timestep": 1,
+  "diffusion_layers": [
+   2
+  ],
+  "diffusion_ensemble": 1,
+  "seed": 0
+ },
+ "environment": {
+  "git_commit": "3db0f9e",
+  "python": "3.12.16",
+  "os": "Linux-6.17.0-1018-nvidia-aarch64-with-glibc2.41",
+  "machine": "aarch64",
+  "packages": {
+   "torch": "2.14.0+cu130",
+   "torchvision": "0.29.0+cu130",
+   "transformers": "5.27.1",
+   "diffusers": "0.44.0",
+   "numpy": "2.5.5",
+   "cv2": "5.1.0",
+   "skimage": "0.26.0",
+   "fastapi": "0.170.4"
+  },
+  "gpu": "NVIDIA GB10",
+  "driver": "580.159.03"
+ },
+ "dataset": "DAVIS 2017 train 480p",
+ "split": "train only",
+ "seconds": 145.9
+}
