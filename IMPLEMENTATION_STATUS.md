@@ -1,0 +1,60 @@
+# Implementation status
+
+**Tested** = checked by running it on the DGX Spark, with the check named.
+**Built** = the code is there, but the check on the right is still missing.
+**Planned** = not started.
+
+## Phone and dashboard
+
+| Part | Status | Check, or what is missing |
+|---|---|---|
+| Pairing by QR or code, one-time, 5 minutes | Tested | API tests, browser test |
+| Camera page, words, outlines, names, states | Tested | browser test: phone-sized Chromium, fake camera, real SAM 3 |
+| **The same on a real iPhone 18 in Safari** | **Built** | needs the https address, see [DEPLOYMENT](docs/DEPLOYMENT.md) |
+| Outline follows the object between results | Tested | unit tests, browser test pictures |
+| Reconnect, screen stays on, camera back after lock | Built | needs the real phone |
+| Tap to select | Tested | on real SAM 3 with a photo. A tap selects a *part* sometimes, for example the inside of a cup |
+| Virtual cube covered by real objects | Built | 2D order only, no depth |
+| Live view on the Mac, several views | Tested | browser test |
+| Webcam of the Mac as camera | Built | same sender as the phone; not tried with a real webcam |
+| Upload of images and videos, replay | Tested | API tests |
+| Object memory page | Tested | browser test, API tests |
+| Marking ground truth | Built | API tests; the page itself is only checked by eye |
+| Experiments page | Tested | shows the results in this repository |
+| Performance page | Tested | browser test |
+
+## Vision
+
+| Part | Status | Check, or what is missing |
+|---|---|---|
+| SAM 3, one frame at a time, words | Tested | real photos and videos |
+| History limited, memory use constant | Tested | 30 and 40 frame runs; not yet for hours |
+| Optical flow on skipped frames | Tested | unit tests |
+| Active contours: Kass, geodesic, morphological, Chan-Vese | Tested | unit tests and measured on DAVIS |
+| Diffusion, DINOv2, CLIP, SAM 3, color features | Tested | measured on DAVIS |
+| Object memory, export, import | Tested | unit tests |
+| States around an occlusion, recovery | Tested | unit tests, browser test, measured on DAVIS |
+| Expected position of hidden objects | Tested | unit tests, browser test pictures |
+| Contextual memory (which objects appear together) | Built | stored and shown, does not influence decisions yet |
+
+## Measuring
+
+| Part | Status | Check, or what is missing |
+|---|---|---|
+| Metrics | Tested | unit tests with answers worked out by hand |
+| Feature benchmark, ablation, pipeline benchmark | Tested | results in `research/results/` |
+| Comparison on own clips | Built | runs; no clips from the phone exist yet |
+
+## Planned
+
+Completing hidden parts, text on products, depth from LiDAR with a native app, giving a recovered
+identity back to SAM 3's own memory. See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md).
+
+## Security
+
+| Part | Status |
+|---|---|
+| Access token, signed cookies, roles, rate limits, origin check | Tested (API tests) |
+| No recording without a button, indicator on the phone | Tested (API tests); indicator built |
+| Listens on this machine only | Tested (`docker compose` binds 127.0.0.1) |
+| Independent security review | Not done. Do not put it on the open internet without Cloudflare Access or similar |

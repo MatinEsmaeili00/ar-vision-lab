@@ -104,5 +104,5 @@ def test_every_method_differs_only_in_its_own_setting(cfg):
     m = methods(cfg)
     assert m["sam3"][1].recovery.enabled is False and m["sam3"][1].contour.method == "none"
     assert m["clip"][1].features.primary == "clip" and m["clip"][1].recovery.margin == cfg.recovery.margin
-    assert m["combined+contour"][1].contour.method == "gac"
+    assert m["combined+contour"][1].contour.method == "morph_gac"
     assert m["diffusion+dinov2"][1].features.combine == ["diffusion", "dinov2"]

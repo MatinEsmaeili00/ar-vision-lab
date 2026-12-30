@@ -1,0 +1,17 @@
+# Enough for the tests: no torch, no models.
+fastapi
+uvicorn[standard]
+httpx
+python-multipart
+pydantic>=2
+pydantic-settings
+numpy
+scipy
+scikit-image
+opencv-python-headless
+pillow
+imageio
+imageio-ffmpeg
+psutil
+nvidia-ml-py
+pytest
