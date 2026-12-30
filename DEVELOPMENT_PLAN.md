@@ -19,7 +19,7 @@ The checklist with the current state is [TODO.md](TODO.md). What works and how i
 | Input 672 px instead of 1008 | 2.4 times faster; overlap with the full-size masks was 0.98 on a test video | Very small or thin things suffer. Set `ARVL_SAM3_INPUT=1008` for them |
 | Outlines instead of mask images | Small, sharp, easy to move with the object on the phone | Very fine structure is simplified |
 | Identity outside the tracker | Can be tested alone, with any feature, on stored SAM 3 output | Cannot repair a mask |
-| Several features combined | They fail in different situations: color fails when the light changes, the others when little is visible | Three small models instead of one |
+| Several features combined | They fail on different objects: color fails when the light changes, and after a restart color and CLIP disagreed on 21 of 55 objects | Three small models instead of one |
 | Scores calibrated on training videos | One threshold for all features, and no tuning on the test videos | Calibration is from DAVIS, not from your rooms yet |
 | SQLite and exact search | One file, no server, enough for hundreds of objects | Not meant for millions |
 | One container on the Spark | Simple to start and stop, touches nothing else | One GPU queue for everybody |

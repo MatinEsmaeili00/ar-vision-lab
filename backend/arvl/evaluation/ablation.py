@@ -76,23 +76,6 @@ def parts_matrix(items, value, visible) -> np.ndarray:
     return S
 
 
-class _Lookup:
-    """Lets `scores` work on a ready-made similarity matrix: X[refs] @ X[k]."""
-
-    def __init__(self, S):
-        self.S = S
-
-    def __getitem__(self, k):
-        return _Row(self.S, k)
-
-
-class _Row:
-    def __init__(self, S, k):
-        self.S, self.k = S, k
-
-    def __matmul__(self, other):
-        return self.S[other.k][self.k]
-
 
 def run(data: Davis, hub: FeatureHub, times=TIMES, blocks=BLOCKS, split: str = "train") -> dict:
     hub.cfg.diffusion_layers = list(blocks)
@@ -121,23 +104,25 @@ def run(data: Davis, hub: FeatureHub, times=TIMES, blocks=BLOCKS, split: str = "
     color = np.concatenate(hub.get("color_hist").raw([v["crop"] for v in items]))
     out = {"views": len(items), "split": split, "rows": []}
 
-    def add(model, readout, X):
-        rows = scores(items, X)
+    def add(model, readout, S):
+        """S: similarity of every view (row) to every view (column)."""
+        rows = scores(items, S)
         for level in LEVELS:
             s = summarise([r for r in rows if r["level"] == level], None)
             out["rows"].append({"model": model, "readout": readout, "covered": level, "top1": s["top1"]["mean"], "low": s["top1"]["ci95"][0],
                                 "high": s["top1"]["ci95"][1], "auroc": s["auroc_known_unknown"], "queries": s["top1"]["n"]})
 
+    gram = lambda X: X @ X.T
     norm = lambda X: X / (np.linalg.norm(X, axis=1, keepdims=True) + 1e-8)
-    add("color_hist", "mean", color)
-    similar = {"color_hist": color @ color.T}
+    add("color_hist", "mean", gram(color))
+    similar = {"color_hist": gram(color)}
     for name in mean:
         X = np.stack(mean[name])
-        add(name, "mean", norm(X))
-        add(name, "centered", norm(norm(X) - norm(X).mean(0)))
+        add(name, "mean", gram(norm(X)))
+        add(name, "centered", gram(norm(norm(X) - norm(X).mean(0))))
         value, visible = zip(*grid[name])
         similar[name] = parts_matrix(items, value, visible)
-        add(name, "parts", _Lookup(similar[name]))
+        add(name, "parts", similar[name])
         log.info("%s scored", name)
 
     # Do two features make different mistakes? Similarities are brought to the same scale, then averaged.
@@ -147,5 +132,5 @@ def run(data: Davis, hub: FeatureHub, times=TIMES, blocks=BLOCKS, split: str = "
     best = max((n for n in scaled if n.startswith("diffusion")), key=lambda n: sum(r["top1"] for r in out["rows"] if r["model"] == n and r["readout"] == "parts"))
     for combo in (("dinov2", "clip"), (best, "dinov2"), (best, "clip"), ("color_hist", "dinov2"), ("color_hist", "clip"), (best, "color_hist"),
                   ("color_hist", "dinov2", "clip"), (best, "color_hist", "dinov2")):
-        add(" + ".join(combo), "parts", _Lookup(sum(scaled[n] for n in combo) / len(combo)))
+        add(" + ".join(combo), "parts", sum(scaled[n] for n in combo) / len(combo))
     return out

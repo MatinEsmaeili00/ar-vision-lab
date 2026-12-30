@@ -58,7 +58,8 @@ No tracker, only features, with the exact DAVIS masks.
 - **Stored views**: 2 from the first 40 % of each video.
 - **Questions**: 2 later views (last 40 %), each fully visible, 30 % covered, 60 % covered, and in
   another light (brightness curve and light color changed).
-- **Choices**: all objects of the same category in the split. 40 % of the objects are people.
+- **Choices**: all objects of the same category in the split. 356 questions, 188 of them about people, who
+  each have 24 others to be confused with. The smallest choice is between 2 objects.
 - **Right first**: the right object has the highest similarity.
 - **AUROC, known or new**: how well the similarity separates an object that is in memory from one
   that is not. 0.5 is guessing. The "new" case is the same view with its own object removed, so its
@@ -125,14 +126,17 @@ Run: [`20261230-071954-reid`](../research/results/20261230-071954-reid/)
   case it was meant for. It costs about 13 times as much time as CLIP and 14 times as DINOv2.
 - **Color is surprisingly strong and breaks completely in another light** (34 %).
 - **The combination is as good as CLIP at ranking, and better at the harder question** of whether the
-  object is known at all (AUROC 0.82 instead of 0.78). It was chosen on the training videos, before the
-  validation videos were used. Adding diffusion as a fourth feature made it slower, not better.
-- Every object of the same category is a possible answer here, mostly people. Two mugs on a desk are
+  object is known at all (AUROC 0.82 instead of 0.78). It was chosen on the training videos. Adding diffusion as a fourth feature made it slower, not better.
+- Every object of the same category is a possible answer here; people are the largest group. Two mugs on a desk are
   an easier or a harder question, depending on the mugs.
 
 These are features *without training*. Paper 1 of the research board trains a small layer on top of
 diffusion features. So the result says: straight from the model they are not a good identity memory.
 It does not say that diffusion models lack the information.
+
+A first version of this benchmark averaged each feature over the object and used the usual diffusion
+settings. Its validation result (diffusion 50 %, others 79 to 84 %) was the reason to look at the readout,
+which was then done on the training videos only (next section).
 
 ### 2. How the features are read out
 
