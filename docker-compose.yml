@@ -1,0 +1,52 @@
+# AR Vision Lab on a DGX Spark.
+#
+#   scripts/lab.sh start | stop | restart | rebuild | logs | status | token
+#
+# The app listens on this machine only (127.0.0.1). The iPhone reaches it through a private
+# HTTPS address, see docs/DEPLOYMENT.md. Nothing here touches other containers or services.
+name: ar-vision-lab
+
+services:
+  lab:
+    image: ar-vision-lab:latest
+    build:
+      context: .
+      dockerfile: infrastructure/docker/backend.Dockerfile
+      target: runtime
+      args:
+        GIT_COMMIT: ${GIT_COMMIT:-unknown}
+    user: "${ARVL_UID:-1000}:${ARVL_GID:-1000}"
+    restart: unless-stopped
+    ports:
+      - "${ARVL_BIND:-127.0.0.1}:${ARVL_HOST_PORT:-8090}:8090"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      HOME: /tmp
+      HF_HOME: /models/huggingface
+      HF_HUB_OFFLINE: "1" # everything needed was downloaded by scripts/setup.sh
+      ARVL_HOST: 0.0.0.0 # inside the container
+      ARVL_PORT: "8090"
+      ARVL_DATA_DIR: /data
+      ARVL_MODELS_DIR: /models
+    volumes:
+      - ${ARVL_HOST_DATA:-./data}:/data
+      - ${ARVL_HOST_MODELS:-./models}:/models
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://127.0.0.1:8090/api/health"]
+      interval: 30s
+      timeout: 5s
+      start_period: 90s
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }

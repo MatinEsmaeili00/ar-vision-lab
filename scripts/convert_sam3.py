@@ -11,6 +11,10 @@ import logging
 
 import torch
 
+# Present in Meta's checkpoint, but the transformers port has no layers for them: its geometry
+# encoder accepts boxes only. Text prompts and clicks (tracker head) do not use them.
+KNOWN_UNUSED = "detector_model.geometry_encoder.points_"
+
 RENAME = {"detector.": "sam3_model.", "tracker.": "sam2_predictor.model."}
 
 ap = argparse.ArgumentParser()
@@ -53,7 +57,9 @@ tool.load_original_state_dict = load
 tool.convert_sam3_checkpoint(checkpoint_path=args.checkpoint, output_path=args.output)
 # Rotary tables are computed when the model is built, so they are not in the checkpoint.
 real = [p for p in problems if "rotary_emb" not in p and "rope_embeddings" not in p]
-print(f"\nweights without a match: {len(real)} (plus {len(problems) - len(real)} computed tables)")
+unused = [p for p in real if KNOWN_UNUSED in p]
+real = [p for p in real if KNOWN_UNUSED not in p]
+print(f"\nweights without a match: {len(real)} (plus {len(unused)} known unused, {len(problems) - len(unused) - len(real)} computed tables)")
 for p in real:
     print("  ", p)
 raise SystemExit(1 if real else 0)
