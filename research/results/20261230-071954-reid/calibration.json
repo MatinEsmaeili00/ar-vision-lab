@@ -1,0 +1,60 @@
+{
+ "dataset": "DAVIS 2017 train",
+ "features": {
+  "color_hist": {
+   "threshold": 0.921,
+   "spread": 0.1114
+  },
+  "clip": {
+   "threshold": 0.382,
+   "spread": 0.0754
+  },
+  "dinov2": {
+   "threshold": 0.695,
+   "spread": 0.1353
+  },
+  "diffusion": {
+   "threshold": 0.564,
+   "spread": 0.0859
+  },
+  "sam3": {
+   "threshold": 0.502,
+   "spread": 0.0721
+  }
+ },
+ "combinations": {
+  "clip+color_hist": {
+   "offset": -0.432
+  },
+  "color_hist+dinov2": {
+   "offset": -0.438
+  },
+  "color_hist+diffusion": {
+   "offset": -0.223
+  },
+  "clip+dinov2": {
+   "offset": -0.163
+  },
+  "clip+diffusion": {
+   "offset": -0.387
+  },
+  "diffusion+dinov2": {
+   "offset": -0.623
+  },
+  "clip+color_hist+dinov2": {
+   "offset": -0.423
+  },
+  "clip+color_hist+diffusion": {
+   "offset": -0.516
+  },
+  "color_hist+diffusion+dinov2": {
+   "offset": -0.381
+  },
+  "clip+diffusion+dinov2": {
+   "offset": -0.489
+  },
+  "clip+color_hist+diffusion+dinov2": {
+   "offset": -0.623
+  }
+ }
+}

@@ -1,6 +1,20 @@
 # Experiments
 
-TODO-SUMMARY
+Which feature should a long-term object memory use, and does the memory help? Two benchmarks on public
+videos with exact masks, one ablation, two settings chosen by measurement, and a tool to repeat the
+comparison on your own clips.
+
+**In short**
+
+| Question | Answer |
+|---|---|
+| Does long-term memory help? | Yes, when the tracker has lost everything: 65 % recognised after ten minutes and a restart, no new object mistaken (0 of 23). After a short gap it does not keep more identities than SAM 3, but it makes far fewer false ones (13 % instead of 39 %) |
+| Are diffusion features the right memory? | Not as they are. They were the weakest learned feature in both benchmarks |
+| What works best? | Color + CLIP + DINOv2, compared part by part |
+| Do active contours improve SAM 3 masks? | No |
+
+All of this is on DAVIS videos with an artificial cover. Whether it holds for real hands, shelves and
+rooms has to be tested with clips from the phone.
 
 ## How to run them
 
@@ -91,9 +105,34 @@ Intervals are 95 % bootstrap intervals over whole videos.
 ![Right object ranked first, by feature and condition](media/features.svg)
 
 <!-- table: features -->
+| Feature | All | Visible | 30 % covered | 60 % covered | Other light | AUROC known/new | ms per view | minus diffusion |
+|---|---|---|---|---|---|---|---|---|
+| CLIP | 0.91 (0.84–0.99) | 0.92 | 0.91 | 0.91 | 0.91 | 0.78 | 8 | +0.19 (+0.11 to +0.27) |
+| Color + CLIP + DINOv2 | 0.91 (0.86–0.97) | 0.92 | 0.94 | 0.92 | 0.87 | 0.82 | 15 | +0.19 (+0.11 to +0.27) |
+| All four | 0.88 (0.82–0.95) | 0.89 | 0.91 | 0.84 | 0.88 | 0.81 | 117 | +0.15 (+0.10 to +0.21) |
+| SAM 3 | 0.85 (0.77–0.93) | 0.88 | 0.84 | 0.81 | 0.87 | 0.79 | 85 | +0.12 (+0.04 to +0.21) |
+| DINOv2 | 0.83 (0.74–0.92) | 0.85 | 0.82 | 0.80 | 0.85 | 0.74 | 7 | +0.11 (+0.03 to +0.19) |
+| Diffusion + DINOv2 | 0.81 (0.73–0.90) | 0.84 | 0.81 | 0.74 | 0.85 | 0.74 | 108 | +0.09 (+0.04 to +0.12) |
+| Color | 0.73 (0.65–0.80) | 0.89 | 0.89 | 0.80 | 0.34 | 0.69 | 0.3 | +0.00 (-0.12 to +0.11) |
+| Diffusion | 0.72 (0.63–0.82) | 0.82 | 0.72 | 0.60 | 0.76 | 0.66 | 101 | – |
+
+Run: [`20261230-071954-reid`](../research/results/20261230-071954-reid/)
 <!-- end -->
 
-TODO-1
+- **CLIP is the best single feature**, and the most even one: 91 % under every condition.
+- **Diffusion is the weakest learned feature.** Every other learned feature beats it by 11 to 19
+  points, and those intervals do not contain 0. It loses most when the object is 60 % covered, the very
+  case it was meant for. It costs about 13 times as much time as CLIP and 14 times as DINOv2.
+- **Color is surprisingly strong and breaks completely in another light** (34 %).
+- **The combination is as good as CLIP at ranking, and better at the harder question** of whether the
+  object is known at all (AUROC 0.82 instead of 0.78). It was chosen on the training videos, before the
+  validation videos were used. Adding diffusion as a fourth feature made it slower, not better.
+- Every object of the same category is a possible answer here, mostly people. Two mugs on a desk are
+  an easier or a harder question, depending on the mugs.
+
+These are features *without training*. Paper 1 of the research board trains a small layer on top of
+diffusion features. So the result says: straight from the model they are not a good identity memory.
+It does not say that diffusion models lack the information.
 
 ### 2. How the features are read out
 
@@ -123,10 +162,10 @@ Run: [`20261230-065453-sequences`](../research/results/20261230-065453-sequences
 <!-- table: paired -->
 | Difference | Kept, 3 s | New taken for old, 3 s | Kept, 10 min + restart | New taken for old, 10 min |
 |---|---|---|---|---|
-| Color + CLIP + DINOv2 minus SAM 3 | -0.05 (-0.12 to +0.00) | -0.26 (-0.48 to -0.09) | +0.65 (+0.53 to +0.78) | +0.00 (+0.00 to +0.00) |
+| Color + CLIP + DINOv2 minus SAM 3 | -0.05 (-0.12 to +0.00) | -0.26 (-0.48 to -0.09) | +0.65 (+0.53 to +0.78) | the same |
 | Color + CLIP + DINOv2 minus Diffusion | +0.22 (+0.08 to +0.38) | -0.04 (-0.20 to +0.10) | +0.27 (+0.16 to +0.39) | -0.09 (-0.23 to +0.00) |
-| Color + CLIP + DINOv2 minus CLIP | +0.05 (+0.00 to +0.11) | +0.00 (-0.12 to +0.14) | +0.16 (+0.08 to +0.26) | +0.00 (+0.00 to +0.00) |
-| Color + CLIP + DINOv2 minus Color | +0.04 (-0.06 to +0.11) | +0.00 (+0.00 to +0.00) | +0.16 (-0.02 to +0.32) | +0.00 (+0.00 to +0.00) |
+| Color + CLIP + DINOv2 minus CLIP | +0.05 (+0.00 to +0.11) | +0.00 (-0.12 to +0.14) | +0.16 (+0.08 to +0.26) | the same |
+| Color + CLIP + DINOv2 minus Color | +0.04 (-0.06 to +0.11) | the same | +0.16 (-0.02 to +0.32) | the same |
 | Diffusion + DINOv2 minus DINOv2 | -0.04 (-0.11 to +0.04) | +0.04 (+0.00 to +0.15) | +0.07 (-0.04 to +0.18) | +0.09 (+0.00 to +0.23) |
 | Diffusion minus DINOv2 | -0.15 (-0.27 to -0.04) | +0.04 (+0.00 to +0.15) | -0.05 (-0.18 to +0.06) | +0.09 (+0.00 to +0.23) |
 
@@ -147,7 +186,7 @@ the objects, and gave none of 23 new objects an old identity. (0 of 23 still all
 to about 13 %.) Single features recognise 38 to 49 %.
 
 **Diffusion.** As the only feature it is the weakest memory after a short gap, clearly behind DINOv2,
-and it needs about 15 times as long. Added to DINOv2 it recognises more objects later (51 % instead of
+and it needs about 14 times as long. Added to DINOv2 it recognises more objects later (51 % instead of
 44 %), which fits "A Tale of Two Features", but it also takes 2 of 23 new objects for old ones, and
 neither difference is certain with this amount of data.
 

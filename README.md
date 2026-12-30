@@ -34,7 +34,7 @@ On 30 test videos (DAVIS 2017) with an inserted cover, all methods on the same S
   repairs the opposite mistake: SAM 3 put an old identity on a *new* object in 39 % of the cases, with
   memory in 13 %.
 - **Diffusion features were not the best memory.** Used as they come from the model, they are the
-  weakest of the learned features and about 15 times slower than DINOv2. They may still add something
+  weakest of the learned features and about 14 times slower than DINOv2. They may still add something
   to other features, or need a small trained layer. That stays an open question.
 - **Best memory: color + CLIP + DINOv2 together**, compared part by part.
 - **Active contours did not improve the masks of SAM 3**, with any of the settings we tried.

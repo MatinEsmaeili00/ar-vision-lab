@@ -1,0 +1,108 @@
+{
+ "id": "20261230-071954-reid",
+ "kind": "reid",
+ "title": "Recognising an object again: feature comparison",
+ "created": 1798615194.4617836,
+ "status": "done",
+ "config": {
+  "primary": "combined",
+  "combine": [
+   "color_hist",
+   "dinov2",
+   "clip"
+  ],
+  "compare": [],
+  "crop_size": 512,
+  "context": 0.15,
+  "mask_background": true,
+  "readout": "parts",
+  "diffusion_timestep": 1,
+  "diffusion_layers": [
+   2
+  ],
+  "diffusion_ensemble": 1,
+  "seed": 0
+ },
+ "environment": {
+  "git_commit": "530e3fe",
+  "python": "3.12.16",
+  "os": "Linux-6.17.0-1018-nvidia-aarch64-with-glibc2.41",
+  "machine": "aarch64",
+  "packages": {
+   "torch": "2.14.0+cu130",
+   "torchvision": "0.29.0+cu130",
+   "transformers": "5.27.1",
+   "diffusers": "0.44.0",
+   "numpy": "2.5.5",
+   "cv2": "5.1.0",
+   "skimage": "0.26.0",
+   "fastapi": "0.170.4"
+  },
+  "gpu": "NVIDIA GB10",
+  "driver": "580.159.03"
+ },
+ "dataset": "DAVIS 2017 trainval 480p",
+ "split": "calibrated on train, tested on val",
+ "extractors": [
+  {
+   "name": "color_hist",
+   "key": "color_hist@b1ba2168ef",
+   "model": "hsv-16x8+v8",
+   "revision": "",
+   "crop": 512,
+   "context": 0.15,
+   "mask_bg": true,
+   "readout": "parts",
+   "center": "none"
+  },
+  {
+   "name": "clip",
+   "key": "clip@626fd9a2a1",
+   "model": "openai/clip-vit-large-patch14",
+   "revision": "",
+   "crop": 512,
+   "context": 0.15,
+   "mask_bg": true,
+   "readout": "parts",
+   "center": "2fa629e0",
+   "input": 224
+  },
+  {
+   "name": "dinov2",
+   "key": "dinov2@1b200f7eb7",
+   "model": "facebook/dinov2-with-registers-base",
+   "revision": "",
+   "crop": 512,
+   "context": 0.15,
+   "mask_bg": true,
+   "readout": "parts",
+   "center": "d786c2eb",
+   "input": 448
+  },
+  {
+   "name": "diffusion",
+   "key": "diffusion@8935838f39",
+   "model": "sd2-community/stable-diffusion-2-1",
+   "revision": "",
+   "crop": 512,
+   "context": 0.15,
+   "mask_bg": true,
+   "readout": "parts",
+   "center": "c8c7ef08",
+   "t": 1,
+   "layers": [
+    2
+   ],
+   "ensemble": 1,
+   "seed": 0
+  },
+  {
+   "name": "sam3",
+   "key": "sam3@792cdefed1",
+   "model": "facebook/sam3 backbone, frame ROI",
+   "readout": "parts",
+   "center": "735a22bb"
+  }
+ ],
+ "seconds": 570.7
+}
