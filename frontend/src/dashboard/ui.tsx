@@ -25,8 +25,9 @@ export const FEATURES: Record<Extractor, { name: string; color: string }> = {
   diffusion: { name: 'Diffusion (SD 2.1)', color: '#338ced' },
   dinov2: { name: 'DINOv2', color: '#e76624' },
   clip: { name: 'CLIP', color: '#00a888' },
+  hybrid: { name: 'Diffusion + DINOv2', color: '#e24d8b' },
   sam3: { name: 'SAM 3', color: '#d28e05' },
-  color_hist: { name: 'Color histogram', color: '#e24d8b' },
+  color_hist: { name: 'Color histogram', color: '#9887ef' },
 }
 
 export const ago = (t: number): string => {

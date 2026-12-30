@@ -19,7 +19,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from .base import Crop, FeatureExtractor, pool_dense
+from .base import Crop, FeatureExtractor, normalise, pool_dense
 
 
 class DiffusionExtractor(FeatureExtractor):
@@ -67,27 +67,37 @@ class DiffusionExtractor(FeatureExtractor):
                 raise _EnoughLayers  # later blocks are not needed; stopping here saves time
         return hook
 
-    @torch.inference_mode()
     def _extract(self, crop: Crop, dense: bool):
-        n = self.cfg.diffusion_ensemble
-        x = torch.from_numpy(crop.image).to(self.device).permute(2, 0, 1)[None].to(self.dtype) / 127.5 - 1
-        latents = self.vae.encode(x).latent_dist.mode() * self.vae.config.scaling_factor
-        latents = latents.expand(n, -1, -1, -1)
+        vectors, grids = self._forward([crop])
+        return vectors[0], grids[-1][0].cpu().numpy() if dense else None
+
+    def extract_many(self, crops: list[Crop], batch: int = 8) -> list[np.ndarray]:
+        out = []
+        for i in range(0, len(crops), batch):
+            out += [normalise(v) for v in self._forward(crops[i : i + batch])[0]]
+        return out
+
+    @torch.inference_mode()
+    def _forward(self, crops: list[Crop]):
+        n, b = self.cfg.diffusion_ensemble, len(crops)
+        x = torch.from_numpy(np.stack([c.image for c in crops])).to(self.device).permute(0, 3, 1, 2)
+        latents = self.vae.encode(x.to(self.dtype) / 127.5 - 1).latent_dist.mode() * self.vae.config.scaling_factor
+        # Every crop gets the same noise: the comparison must not depend on what else is in the batch.
         noise = torch.randn(
-            latents.shape, generator=torch.Generator("cpu").manual_seed(self.cfg.seed)
-        ).to(self.device, self.dtype)
-        t = torch.full((n,), self.cfg.diffusion_timestep, device=self.device, dtype=torch.long)
+            (n, *latents.shape[1:]), generator=torch.Generator("cpu").manual_seed(self.cfg.seed)
+        ).to(self.device, self.dtype).repeat(b, 1, 1, 1)
+        latents = latents.repeat_interleave(n, 0)
+        t = torch.full((n * b,), self.cfg.diffusion_timestep, device=self.device, dtype=torch.long)
         noisy = self.scheduler.add_noise(latents, noise, t)
         self._taps.clear()
         try:
-            self.unet(noisy, t, encoder_hidden_states=self.empty_prompt.expand(n, -1, -1))
+            self.unet(noisy, t, encoder_hidden_states=self.empty_prompt.expand(n * b, -1, -1))
         except _EnoughLayers:
             pass
-        grids = [self._taps[i].float().mean(0) for i in sorted(self._taps)]
+        grids = [self._taps[i].float().unflatten(0, (b, n)).mean(1) for i in sorted(self._taps)]
         self._taps.clear()
-        vectors = [F.normalize(self._pool(g, crop.mask), dim=0) for g in grids]
-        grid = grids[-1].cpu().numpy() if dense else None
-        return torch.cat(vectors).cpu().numpy(), grid
+        vectors = [torch.cat([F.normalize(self._pool(g[k], c.mask), dim=0) for g in grids]) for k, c in enumerate(crops)]
+        return torch.stack(vectors).cpu().numpy(), grids
 
     def _pool(self, grid: torch.Tensor, mask: np.ndarray) -> torch.Tensor:
         if self.cfg.aggregation == "global":

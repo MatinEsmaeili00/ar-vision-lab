@@ -109,6 +109,10 @@ class FeatureExtractor(ABC):
     @abstractmethod
     def _extract(self, crop: Crop, dense: bool) -> tuple[np.ndarray, np.ndarray | None]: ...
 
+    def extract_many(self, crops: list[Crop]) -> list[np.ndarray]:
+        """Vectors of many crops. Extractors with a fast batch path override this."""
+        return [normalise(self._extract(c, False)[0]) for c in crops]
+
     def extract(self, crop: Crop, dense: bool = False) -> Feature:
         start = time.perf_counter()
         vector, grid = self._extract(crop, dense)

@@ -399,8 +399,9 @@ class IdentityManager:
         out = {}
         if crop is None:
             return out
-        for name in names or self.names():
-            f = self.hub.extract(name, crop, d.mask, grid)
+        for name in sorted(names or self.names(), key=lambda n: n == "hybrid"):
+            f = self.hub.join(out) if name == "hybrid" else None  # reuse what is there
+            f = f or self.hub.extract(name, crop, d.mask, grid)
             if f is not None:
                 out[name] = f
                 self.timing[name] = self.timing.get(name, 0.0) + f.ms

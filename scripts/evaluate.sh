@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Run a benchmark in the lab image. Uses the working copy of the code.
+#   scripts/evaluate.sh reid
+#   scripts/evaluate.sh sequences
+set -euo pipefail
+cd "$(dirname "$0")/.."
+COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo unknown)
+[ -z "$(git status --porcelain -- backend 2>/dev/null)" ] || COMMIT+="-modified"
+exec docker run --rm --gpus all --user "$(id -u):$(id -g)" -e HOME=/tmp -e HF_HOME=/models/huggingface -e HF_HUB_OFFLINE=1 \
+  -e PYTHONPATH=/repo/backend -e PYTHONDONTWRITEBYTECODE=1 -e ARVL_MODELS_DIR=/models -e GIT_COMMIT="$COMMIT" \
+  -e ARVL_DAVIS=/repo/data/datasets/DAVIS -v "$PWD:/repo" -v "${ARVL_HOST_MODELS:-$PWD/models}:/models:ro" -w /repo \
+  "${ARVL_IMAGE:-ar-vision-lab:latest}" python -m arvl.evaluation "$@"

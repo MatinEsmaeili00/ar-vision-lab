@@ -12,7 +12,7 @@ from .base import Crop, Feature, FeatureExtractor, normalise, pool_dense
 log = logging.getLogger("arvl.features")
 
 # Pre-calibration defaults. research/results/ holds the measurement behind each value.
-DEFAULT_THRESHOLDS = {"diffusion": 0.80, "dinov2": 0.70, "clip": 0.80, "sam3": 0.80, "color_hist": 0.80}
+DEFAULT_THRESHOLDS = {"diffusion": 0.80, "dinov2": 0.70, "clip": 0.80, "hybrid": 0.75, "sam3": 0.80, "color_hist": 0.80}
 
 
 class Sam3RoiExtractor(FeatureExtractor):
@@ -36,11 +36,44 @@ class Sam3RoiExtractor(FeatureExtractor):
         return Feature(normalise(vector), f"{self.key}-{grid.shape[-1]}", 0.0)
 
 
+class HybridExtractor(FeatureExtractor):
+    """Diffusion + DINOv2, joined so that the cosine is a weighted mean of the two cosines.
+
+    Idea: Zhang et al., "A Tale of Two Features", NeurIPS 2023 - diffusion features carry spatial
+    layout and appearance, DINOv2 carries meaning, and their mistakes differ.
+    """
+
+    name, model_id = "hybrid", "diffusion + dinov2"
+    parts = ("diffusion", "dinov2")
+
+    def __init__(self, cfg, hub: "FeatureHub"):
+        super().__init__(cfg)
+        self.hub = hub
+
+    def _signature(self) -> dict:
+        return {"parts": [self.hub.get(p).key for p in self.parts], "weight": self.cfg.hybrid_weight}
+
+    def load(self) -> None:
+        for p in self.parts:
+            self.hub.get(p)
+
+    def join(self, a: np.ndarray, b: np.ndarray) -> np.ndarray:
+        w = self.cfg.hybrid_weight
+        return normalise(np.concatenate([np.sqrt(w) * a, np.sqrt(1 - w) * b]))
+
+    def _extract(self, crop, dense):
+        a, b = (normalise(self.hub.get(p)._extract(crop, False)[0]) for p in self.parts)
+        return self.join(a, b), None
+
+    def extract_many(self, crops):
+        return [self.join(a, b) for a, b in zip(*(self.hub.get(p).extract_many(crops) for p in self.parts))]
+
+
 class FeatureHub:
     def __init__(self, cfg: FeatureConfig):
         self.cfg = cfg
         self._loaded: dict[str, FeatureExtractor] = {}
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
         self._use = threading.Lock()
 
     def get(self, name: str) -> FeatureExtractor:
@@ -63,6 +96,8 @@ class FeatureHub:
             from .diffusion import DiffusionExtractor as cls
         elif name == "sam3":
             cls = Sam3RoiExtractor
+        elif name == "hybrid":
+            return HybridExtractor(self.cfg, self)
         else:
             raise ValueError(f"unknown extractor {name!r}")
         return cls(self.cfg)
@@ -83,6 +118,14 @@ class FeatureHub:
         if getattr(ex, "needs_frame_features", False):
             return ex.from_frame(frame_grid, mask) if frame_grid is not None else None
         return ex.extract(crop)
+
+    def join(self, parts: dict[str, Feature]) -> Feature | None:
+        """The hybrid vector from parts that were already computed, or None if one is missing."""
+        ex = self.get("hybrid")
+        if any(p not in parts for p in ex.parts):
+            return None
+        a, b = (parts[p] for p in ex.parts)
+        return Feature(ex.join(a.vector, b.vector), ex.key, a.ms + b.ms)
 
     def loaded(self) -> list[dict]:
         return [e.describe() for e in self._loaded.values()]

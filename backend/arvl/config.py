@@ -53,7 +53,7 @@ def get_settings() -> Settings:
 
 
 ContourMethod = Literal["none", "kass", "gac", "morph_gac", "chan_vese"]
-ExtractorName = Literal["diffusion", "dinov2", "clip", "sam3", "color_hist"]
+ExtractorName = Literal["diffusion", "dinov2", "clip", "hybrid", "sam3", "color_hist"]
 
 
 class ContourConfig(BaseModel):
@@ -82,6 +82,7 @@ class FeatureConfig(BaseModel):
     diffusion_layers: list[int] = Field(default_factory=lambda: [1])  # UNet up_blocks
     diffusion_ensemble: int = Field(1, ge=1, le=8)
     seed: int = 0
+    hybrid_weight: float = Field(0.5, ge=0, le=1)  # share of diffusion in the diffusion + DINOv2 mix
 
 
 class MemoryConfig(BaseModel):

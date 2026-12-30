@@ -58,7 +58,7 @@ export interface Result {
   timing: Timing
 }
 
-export type Extractor = 'diffusion' | 'dinov2' | 'clip' | 'sam3' | 'color_hist'
+export type Extractor = 'diffusion' | 'dinov2' | 'clip' | 'hybrid' | 'sam3' | 'color_hist'
 export type ContourMethod = 'none' | 'kass' | 'gac' | 'morph_gac' | 'chan_vese'
 
 export interface Config {

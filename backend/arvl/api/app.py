@@ -15,6 +15,8 @@ from pydantic import BaseModel, Field, ValidationError
 
 from .. import __version__
 from ..config import PipelineConfig, Settings, get_settings
+from ..evaluation.clips import ExperimentRunner
+from ..evaluation.sequences import methods
 from ..features.registry import DEFAULT_THRESHOLDS, FeatureHub
 from ..live import GPU, SessionManager, pack
 from ..media import MediaLibrary
@@ -48,6 +50,12 @@ class Remember(BaseModel):
     name: str | None = Field(None, max_length=80)
 
 
+class NewExperiment(BaseModel):
+    clips: list[str] = Field(min_length=1, max_length=50)
+    methods: list[str] = Field(min_length=1, max_length=20)
+    title: str = Field("", max_length=80)
+
+
 class Rename(BaseModel):
     name: str = Field(min_length=1, max_length=80)
 
@@ -78,6 +86,8 @@ def create_app(settings: Settings | None = None, model=None) -> FastAPI:
     hub = FeatureHub(PipelineConfig().features)
     sessions = SessionManager(s, model, hub, store)
     media = MediaLibrary(s.data_dir / "clips")
+    own_runs = s.data_dir / "experiments"
+    experiments = ExperimentRunner(media, hub, model, [own_runs, Path("research/results")], own_runs)
     players: dict[str, asyncio.Task] = {}
     state = {"ready": False, "error": None}
 
@@ -504,6 +514,39 @@ def create_app(settings: Settings | None = None, model=None) -> FastAPI:
         players[x.id] = task = asyncio.create_task(run())
         task.add_done_callback(lambda _t: players.pop(x.id, None))
         return {"session": x.id}
+
+    # ---- experiments --------------------------------------------------------
+    @app.get("/api/experiments", dependencies=[admin])
+    def experiment_list():
+        return {"runs": experiments.list(), "now": experiments.now,
+                "methods": [{"id": k, "title": t} for k, (t, _) in methods(sessions.default).items()]}
+
+    @app.post("/api/experiments", dependencies=[admin])
+    def experiment_start(body: NewExperiment):
+        try:
+            return {"id": experiments.start(body.clips, body.methods, sessions.default.model_copy(deep=True), body.title)}
+        except KeyError as exc:
+            raise HTTPException(404, "No such clip.") from exc
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        except RuntimeError as exc:
+            raise HTTPException(409, str(exc)) from exc
+
+    @app.get("/api/experiments/{rid}", dependencies=[admin])
+    def experiment(rid: str):
+        try:
+            return experiments.get(rid)
+        except KeyError as exc:
+            raise HTTPException(404, "No such experiment.") from exc
+
+    @app.get("/api/experiments/{rid}/{name}", dependencies=[admin])
+    def experiment_file(rid: str, name: str):
+        try:
+            if name not in experiments.get(rid)["files"]:
+                raise KeyError(name)
+        except KeyError as exc:
+            raise HTTPException(404) from exc
+        return FileResponse(experiments.folder(rid) / name, filename=f"{rid}-{name}")
 
     # ---- system -------------------------------------------------------------
     @app.get("/api/system", dependencies=[admin])
