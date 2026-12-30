@@ -1,0 +1,24 @@
+# secrets and local config
+.env
+*.pem
+*.key
+certs/
+# data, weights, recordings: never committed
+data/
+models/
+*.pt
+*.safetensors
+*.ckpt
+*.mp4
+*.mov
+*.sqlite*
+# build
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+frontend/dist/
+.venv/
+# the private research board (meeting notes) stays out of the repo
+ar-computer-vision.json
+!docs/media/*

@@ -1,0 +1,43 @@
+# TODO
+
+What is being worked on, in order. Updated with every push.
+Legend: `[x]` done and checked on the DGX Spark · `[~]` in progress · `[ ]` not started
+
+## Phase 0 - Look before building
+- [x] Read the whole research board (28 papers, 13 groups)
+- [x] Inspect the DGX Spark: OS, GPU, CUDA, memory, disk, ports, containers
+- [x] Inspect existing repos: sam3-claude, sam3-unity, active-contour-snakes-claude2, temporal-tracking-claude
+- [x] Inspect external code and licences: facebookresearch/sam3, diff-feats-pose, SAM3_Tracking_Zoo
+- [x] Choose the live tracking approach (streaming SAM 3 video session)
+
+## Phase 1 - Phone camera + SAM 3
+- [~] Docker image (ARM64, CUDA 13)
+- [ ] Convert the local `sam3.pt` for the streaming tracker, verify with real inference
+- [ ] SAM 3 streaming adapter with bounded memory
+- [ ] Backend: sessions, pairing, auth, WebSocket frames, latest-frame queue
+- [ ] iPhone page: camera, overlay, prompt box, tap to select
+- [ ] Mac dashboard: live view of the phone session, webcam, video upload
+- [ ] Performance panel
+- [ ] End-to-end test with a real browser and a real model
+
+## Phase 2 - Persistent identity (the research question)
+- [ ] Feature extractors: diffusion, DINOv2, CLIP, SAM 3, color histogram
+- [ ] Object memory: short-term, long-term, contextual (SQLite + vectors)
+- [ ] Object state machine and identity recovery
+- [ ] Memory page
+- [ ] First measured comparison of the extractors
+
+## Phase 3 - Refinement and evaluation
+- [ ] Active contours: Kass, GAC, morphological GAC, Chan-Vese
+- [ ] Temporal: optical flow, Kalman, mask propagation
+- [ ] Recording, annotation, replay
+- [ ] Experiment runner, metrics, CSV/JSON export, graphs
+
+## Phase 4 - Later
+- [ ] Amodal completion
+- [ ] OCR + small product database
+- [ ] Native iPhone app (ARKit, LiDAR depth) for real depth ordering
+
+## Needs a decision from Matin
+- [ ] Turn on the private HTTPS address for the iPhone (`tailscale serve`, see docs/DEPLOYMENT.md)
+- [ ] Repo is private for now. Make it public?
