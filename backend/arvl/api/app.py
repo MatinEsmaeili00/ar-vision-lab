@@ -78,6 +78,15 @@ def build_model(s: Settings):
     return Sam3Model(s.sam3_path, image_size=s.sam3_input, compile=s.sam3_compile)
 
 
+def _has_gpu() -> bool:
+    try:
+        import torch
+
+        return torch.cuda.is_available()
+    except ImportError:
+        return False
+
+
 def create_app(settings: Settings | None = None, model=None) -> FastAPI:
     s = settings or get_settings()
     s.data_dir.mkdir(parents=True, exist_ok=True)
@@ -86,6 +95,9 @@ def create_app(settings: Settings | None = None, model=None) -> FastAPI:
     store = MemoryStore(s.data_dir / "memory.sqlite")
     hub = FeatureHub(PipelineConfig().features)
     sessions = SessionManager(s, model, hub, store)
+    if model.is_mock and not _has_gpu():  # the learned features need one; say so instead of failing on every frame
+        log.warning("MOCK mode without a GPU: identity uses the color histogram only")
+        sessions.default.features.primary = "color_hist"
     media = MediaLibrary(s.data_dir / "clips")
     own_runs = s.data_dir / "experiments"
     experiments = ExperimentRunner(media, hub, model, [own_runs, Path("research/results")], own_runs)

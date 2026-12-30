@@ -169,7 +169,7 @@ export function drawVirtual(g: CanvasRenderingContext2D, r: Result | null, v: Vi
   layer.width = g.canvas.width
   layer.height = g.canvas.height
   const c = layer.getContext('2d')!
-  const size = Math.min(v.w, v.h) * 0.17, cx = v.x + at[0] * v.w, cy = v.y + at[1] * v.h
+  const size = Math.min(v.w, v.h, g.canvas.width, g.canvas.height) * 0.17, cx = v.x + at[0] * v.w, cy = v.y + at[1] * v.h
   const a = t / 1400, tilt = 0.5
   const pts = [-1, 1].flatMap((x) => [-1, 1].flatMap((y) => [-1, 1].map((z) => {
     const X = x * Math.cos(a) - z * Math.sin(a), Z = x * Math.sin(a) + z * Math.cos(a)
