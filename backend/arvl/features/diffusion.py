@@ -5,11 +5,13 @@ denoising UNet one single time. The activations of chosen decoder blocks are the
 No image is generated.
 
 Sources (ideas, reimplemented here; no code copied):
-  * DIFT - Tang et al., "Emergent Correspondence from Image Diffusion", NeurIPS 2023:
-    one noising step, SD 2.1, t = 261, second decoder block, average over noise samples.
+  * DIFT - Tang et al., "Emergent Correspondence from Image Diffusion", NeurIPS 2023: one noising
+    step, SD 2.1, average over noise samples. They use t = 261 and the second decoder block for
+    matching *different* objects of one kind. For recognising the *same* object our ablation found
+    almost no noise (t = 1) and the third block better, so those are the defaults here.
   * Wang et al., "Object Pose Estimation via the Aggregation of Diffusion Features", CVPR 2024
     (paper 1 on the board): combine several decoder layers. They train an aggregation network;
-    here layers are L2-normalised and concatenated, with no training.
+    here layers are normalised and joined, with no training.
   * Mallick et al., "D-Feat Occlusions", CVPRW 2025 (paper 2): frozen UNet features stay useful
     under partial occlusion.
 """
@@ -17,9 +19,8 @@ from __future__ import annotations
 
 import numpy as np
 import torch
-import torch.nn.functional as F
 
-from .base import Crop, FeatureExtractor, normalise, pool_dense
+from .base import Crop, FeatureExtractor, pool_cells, unit_rows
 
 
 class DiffusionExtractor(FeatureExtractor):
@@ -67,14 +68,14 @@ class DiffusionExtractor(FeatureExtractor):
                 raise _EnoughLayers  # later blocks are not needed; stopping here saves time
         return hook
 
-    def _extract(self, crop: Crop, dense: bool):
-        vectors, grids = self._forward([crop])
-        return vectors[0], grids[-1][0].cpu().numpy() if dense else None
-
-    def extract_many(self, crops: list[Crop], batch: int = 8) -> list[np.ndarray]:
+    def raw(self, crops: list[Crop], batch: int = 8) -> list[np.ndarray]:
         out = []
         for i in range(0, len(crops), batch):
-            out += [normalise(v) for v in self._forward(crops[i : i + batch])[0]]
+            grids = self._forward(crops[i : i + batch])
+            for k, c in enumerate(crops[i : i + batch]):
+                # Several blocks: each brought to the same strength, then joined cell by cell.
+                parts = [pool_cells(g[k], c.mask) for g in grids]
+                out.append(parts[0] if len(parts) == 1 else np.concatenate([unit_rows(p) for p in parts], 1))
         return out
 
     @torch.inference_mode()
@@ -96,13 +97,7 @@ class DiffusionExtractor(FeatureExtractor):
             pass
         grids = [self._taps[i].float().unflatten(0, (b, n)).mean(1) for i in sorted(self._taps)]
         self._taps.clear()
-        vectors = [torch.cat([F.normalize(self._pool(g[k], c.mask), dim=0) for g in grids]) for k, c in enumerate(crops)]
-        return torch.stack(vectors).cpu().numpy(), grids
-
-    def _pool(self, grid: torch.Tensor, mask: np.ndarray) -> torch.Tensor:
-        if self.cfg.aggregation == "global":
-            return grid.mean((-2, -1))
-        return pool_dense(grid, mask)
+        return grids
 
 
 class _EnoughLayers(Exception):

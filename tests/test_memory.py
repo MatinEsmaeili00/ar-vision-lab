@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from arvl.memory.store import MemoryStore
+from arvl.memory.store import CELLS_KEPT, MemoryStore
 
 
 def unit(*v):
@@ -25,25 +25,34 @@ def test_search_ranks_and_filters_by_label():
     a, b = add(s, "cup", "x@1", unit(1, 0, 0)), add(s, "cup", "x@1", unit(1, 1, 0))
     add(s, "dog", "x@1", unit(1, 0, 0))
     hits = s.search(unit(1, 0.1, 0), "x@1", "cup")
-    assert [h["id"] for h in hits] == [a, b]
-    assert hits[0]["score"] > 0.99
+    assert set(hits) == {a, b} and hits[a] > hits[b]
+    assert hits[a] > 0.99
+    assert set(s.search(unit(1, 0.1, 0), "x@1", "cup", exclude={a})) == {b}
 
 
 def test_vectors_of_different_versions_never_meet():
     s = MemoryStore()
     add(s, "cup", "diffusion@old", unit(1, 0, 0))
-    assert s.search(unit(1, 0, 0), "diffusion@new", "cup") == []
+    assert s.search(unit(1, 0, 0), "diffusion@new", "cup") == {}
     with pytest.raises(ValueError):
         s.search(unit(1, 0), "diffusion@old")
 
 
-def test_metrics_agree_on_the_order():
+def test_visible_cells_still_match_when_most_of_the_object_is_covered():
+    """The reason for storing cells: an average changes when half of it is missing, parts do not."""
     s = MemoryStore()
-    for v in ((1, 0, 0), (0.7, 0.7, 0), (0, 1, 0)):
-        add(s, "cup", "k", unit(*v))
-    q = unit(0.9, 0.3, 0.1)
-    order = lambda m: [h["id"] for h in s.search(q, "k", metric=m)]  # noqa: E731
-    assert order("cosine") == order("euclidean")
+    rng = np.random.default_rng(0)
+    whole, other = (np.stack([unit(*rng.normal(size=16)) for _ in range(40)]) for _ in range(2))
+    a, b = add(s, "cup", "k", whole), add(s, "cup", "k", other)
+    hits = s.search(whole[:10], "k")  # only a quarter is visible
+    assert hits[a] > 0.999 > hits[b] + 0.2
+
+
+def test_stored_views_are_limited_in_size():
+    s = MemoryStore()
+    rng = np.random.default_rng(0)
+    oid = add(s, "cup", "k", np.stack([unit(*rng.normal(size=8)) for _ in range(256)]))
+    assert s.db.execute("SELECT LENGTH(data) FROM vectors WHERE object_id=?", (oid,)).fetchone()[0] == CELLS_KEPT * 8 * 2
 
 
 def test_reference_limit_keeps_the_first_view():
@@ -66,7 +75,7 @@ def test_survives_restart_and_export(tmp_path):
     assert again.get(oid)["name"] == "blue cup"
     fresh = MemoryStore()
     assert fresh.import_zip(data) == 1 and fresh.import_zip(data) == 0
-    assert fresh.search(unit(1, 2, 3), "k")[0]["id"] == oid
+    assert fresh.search(unit(1, 2, 3), "k")[oid] > 0.999
     assert fresh.reference_image(fresh.references(oid)[0]["id"])[:2] == b"\xff\xd8"
 
 
@@ -74,4 +83,4 @@ def test_forget_removes_everything():
     s = MemoryStore()
     oid = add(s, "cup", "k", unit(1, 0, 0))
     assert s.forget(oid)
-    assert s.count() == 0 and s.search(unit(1, 0, 0), "k") == []
+    assert s.count() == 0 and s.search(unit(1, 0, 0), "k") == {}

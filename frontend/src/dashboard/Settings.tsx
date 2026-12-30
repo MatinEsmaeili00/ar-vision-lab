@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { api } from '../lib/api'
 import type { Config, Extractor } from '../lib/types'
-import { Check, FEATURES, Head, Num, Pick, usePoll } from './ui'
+import { Check, DECIDE, FEATURES, Head, Num, Pick, usePoll } from './ui'
 
 export function Settings() {
   const [c, refresh] = usePoll<Config>('/config/default', 30000)
@@ -23,10 +23,12 @@ export function Settings() {
           <Num label="Run SAM 3 on every n-th frame" value={c.sam_every_n} set={(v) => patch({ sam_every_n: v })} min={1} max={10} />
         </section>
         <section className="card"><h2>Features</h2>
-          <Pick label="Decide with" value={f.primary} set={(primary) => patch({ features: { primary } })} options={Object.entries(FEATURES).map(([k, v]) => [k as Extractor, v.name] as const)} />
+          <Pick label="Decide with" value={f.primary} set={(primary) => patch({ features: { primary } })} options={DECIDE as any} />
+          {f.primary === 'combined' && <fieldset><legend>Combine</legend>{(Object.keys(FEATURES) as Extractor[]).map((k) => <Check key={k} label={FEATURES[k].name} on={f.combine.includes(k)} set={(on) => { const combine = on ? [...f.combine, k] : f.combine.filter((x) => x !== k); if (combine.length) patch({ features: { combine } }) }} />)}</fieldset>}
           <fieldset><legend>Also compute, for comparison</legend>{(Object.keys(FEATURES) as Extractor[]).map((k) => <Check key={k} label={FEATURES[k].name} on={f.compare.includes(k)} set={(on) => patch({ features: { compare: on ? [...f.compare, k] : f.compare.filter((x) => x !== k) } })} />)}</fieldset>
           <Num label="Border around the object" value={f.context} set={(v) => patch({ features: { context: v } })} min={0} max={1} step={0.05} />
           <Check label="Blank out the background" on={f.mask_background} set={(v) => patch({ features: { mask_background: v } })} />
+          <Pick label="Compare" value={f.readout} set={(readout) => patch({ features: { readout } })} options={[['parts', 'Part by part'], ['mean', 'One average']]} />
           <Num label="Diffusion timestep" value={f.diffusion_timestep} set={(v) => patch({ features: { diffusion_timestep: v } })} min={1} max={900} />
           <Num label="Diffusion noise samples" value={f.diffusion_ensemble} set={(v) => patch({ features: { diffusion_ensemble: v } })} min={1} max={8} />
           <p className="dim">Changing these makes a new feature version. Old views stay stored but are only compared with the same version.</p>
@@ -39,12 +41,11 @@ export function Settings() {
           <Num label="Seconds between new views" value={m.refresh_s} set={(v) => patch({ memory: { refresh_s: v } })} min={0.5} max={30} step={0.5} />
         </section>
         <section className="card"><h2>Recognising again</h2>
-          <Pick label="Similarity" value={r.metric} set={(metric) => patch({ recovery: { metric } })} options={[['cosine', 'Cosine'], ['euclidean', 'Euclidean distance']]} />
-          <Check label="Use the measured threshold of the feature" on={r.threshold === null} set={(on) => patch({ recovery: { threshold: on ? null : sys?.thresholds?.[f.primary] ?? 0.8 } })} />
-          {r.threshold !== null && <Num label="Similarity needed" value={r.threshold} set={(v) => patch({ recovery: { threshold: v } })} min={0} max={1} step={0.01} />}
-          <Num label="Lead over the second best" value={r.margin} set={(v) => patch({ recovery: { margin: v } })} min={0} max={0.3} step={0.01} />
+          <Num label="Match needed" value={r.threshold} set={(v) => patch({ recovery: { threshold: v } })} min={0.05} max={0.95} step={0.05} />
+          <p className="dim">0.50 is the measured border between the same and another object, for every feature.</p>
+          <Num label="Lead over the second best" value={r.margin} set={(v) => patch({ recovery: { margin: v } })} min={0} max={2} step={0.1} />
           <Num label="Frames that must agree" value={r.votes} set={(v) => patch({ recovery: { votes: v } })} min={1} max={10} />
-          <Num label="Weight of the last position" value={r.spatial_weight} set={(v) => patch({ recovery: { spatial_weight: v } })} min={0} max={0.5} step={0.01} />
+          <Num label="Weight of the last position" value={r.spatial_weight} set={(v) => patch({ recovery: { spatial_weight: v } })} min={0} max={2} step={0.1} />
           <Num label="Seconds until an object counts as lost" value={r.lost_after_s} set={(v) => patch({ recovery: { lost_after_s: v } })} min={5} max={600} step={5} />
         </section>
         <section className="card"><h2>Fixed at start</h2>

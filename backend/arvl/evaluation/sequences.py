@@ -182,25 +182,43 @@ def segment(seq: Sequence, cfg: PipelineConfig, get_sam, cache: Path) -> tuple[l
 
 
 # ---------------------------------------------------------------- methods
+CONTOURS = {"kass": "Kass", "gac": "geodesic", "morph_gac": "morphological geodesic", "chan_vese": "Chan-Vese"}
+
+
+def contour_methods(base: PipelineConfig) -> dict[str, tuple[str, PipelineConfig]]:
+    """Only the masks differ. Used to compare the contour methods with each other."""
+    out = {"sam3": methods(base)["sam3"]}
+    for k, title in CONTOURS.items():
+        c = out["sam3"][1].model_copy(deep=True)
+        c.contour.method = k
+        out[f"sam3+{k}"] = (f"SAM 3 + {title}", c)
+    return out
+
+
 def methods(base: PipelineConfig) -> dict[str, tuple[str, PipelineConfig]]:
     def make(feature=None, contour="none"):
         c = base.model_copy(deep=True)
         c.contour.method = contour
         c.recovery.enabled = feature is not None
-        if feature:
-            c.features.primary, c.features.compare = feature, [feature]
+        c.features.compare = []
+        if isinstance(feature, str):
+            c.features.primary = feature
+        elif feature:
+            c.features.primary, c.features.combine = "combined", list(feature)
         return c
 
-    edge = base.contour.method if base.contour.method != "none" else "gac"
+    edge = base.contour.method if base.contour.method != "none" else "morph_gac"
+    best = base.features.combine
     return {
         "sam3": ("SAM 3 alone", make()),
-        "sam3+contour": ("SAM 3 + active contour", make(contour=edge)),
+        "sam3+contour": (f"SAM 3 + active contour ({CONTOURS[edge]})", make(contour=edge)),
         "color_hist": ("+ color histogram memory", make("color_hist")),
         "clip": ("+ CLIP memory", make("clip")),
         "dinov2": ("+ DINOv2 memory", make("dinov2")),
         "diffusion": ("+ diffusion memory", make("diffusion")),
-        "hybrid": ("+ diffusion + DINOv2 memory", make("hybrid")),
-        "hybrid+contour": ("+ diffusion + DINOv2 memory + active contour", make("hybrid", edge)),
+        "diffusion+dinov2": ("+ diffusion + DINOv2 memory", make(["diffusion", "dinov2"])),
+        "combined": ("+ combined memory (" + ", ".join(best) + ")", make(best)),
+        "combined+contour": ("+ combined memory + active contour", make(best, edge)),
     }
 
 
@@ -263,7 +281,7 @@ def recovery(seq: Sequence, frames: list[dict]) -> list[dict]:
             if seq.kind == "replaced":
                 row["outcome"] = "false_recovery" if after in old else "undecided" if after is None else "new_identity"
             elif before.get(o) is None:
-                continue  # had no identity before, so there is nothing to recover
+                row["outcome"] = "never_remembered"  # counts as not kept: same cases for every method
             else:
                 row["outcome"] = "recovered" if after == before[o] else "wrong_identity" if after in old else "undecided" if after is None else "new_identity"
                 if row["outcome"] == "recovered":
@@ -312,6 +330,7 @@ def summarise(rec: list[dict], objects: list[dict], ids: dict[str, dict], timing
         "recovered": rate(back, lambda r: r["outcome"] == "recovered"),
         "wrong_identity": rate(back, lambda r: r["outcome"] == "wrong_identity"),
         "undecided": rate(back, lambda r: r["outcome"] == "undecided"),
+        "new_identity": rate(back, lambda r: r["outcome"] in ("new_identity", "never_remembered")),
         "false_recovery_of_new_objects": rate(new, lambda r: r["outcome"] == "false_recovery"),
         "recovery_delay_s": round(float(np.median(delays)), 3) if delays else None,
         "idf1": round(float(np.mean([i["idf1"] for i in used])), 4) if used else None,
@@ -324,7 +343,7 @@ def summarise(rec: list[dict], objects: list[dict], ids: dict[str, dict], timing
 
 def run(sequences: list[Sequence], hub, base: PipelineConfig, get_sam, folder: Path, manifest: dict, cache: Path,
         chosen: list[str] | None = None, progress: Callable[[float, str], None] = lambda *_: None) -> dict:
-    todo = {k: v for k, v in methods(base).items() if not chosen or k in chosen}
+    todo = contour_methods(base) if chosen == ["contours"] else {k: v for k, v in methods(base).items() if not chosen or k in chosen}
     stored, sam_ms = {}, []
     for n, seq in enumerate(sequences):
         progress(0.6 * n / len(sequences), f"SAM 3: {seq.id}")
@@ -336,7 +355,7 @@ def run(sequences: list[Sequence], hub, base: PipelineConfig, get_sam, folder: P
         rec, objects, ids, timing = [], [], {}, []
         for n, seq in enumerate(sequences):
             progress(0.6 + 0.4 * (k + n / len(sequences)) / len(todo), f"{title}: {seq.id}")
-            frames, rows, tm = play(seq, stored[seq.id], cfg, hub, plain=name in ("sam3", "sam3+contour"))
+            frames, rows, tm = play(seq, stored[seq.id], cfg, hub, plain=name.startswith("sam3"))
             rec += recovery(seq, frames)
             objects += rows
             timing += tm
@@ -358,7 +377,7 @@ def run_davis(data: Davis, hub, cfg: PipelineConfig, load_sam, out: Path, chosen
     if limit:
         seqs = [s for s in seqs if s.kind == "return"][:limit] + [s for s in seqs if s.kind == "replaced"][:limit]
     get_sam = LazySam(load_sam)
-    folder, manifest = new_run(out, "sequences" + ("-quick" if limit else ""), "Identity after an occlusion: full pipeline", cfg.model_dump(),
+    folder, manifest = new_run(out, ("contours" if chosen == ["contours"] else "sequences") + ("-quick" if limit else ""), "Refining SAM 3 masks: active contours" if chosen == ["contours"] else "Identity after an occlusion: full pipeline", cfg.model_dump(),
                                dataset="DAVIS 2017 val 480p with inserted occlusion", sequences=[s.id for s in seqs], frames_per_second=FPS, seeds={"card": 7, "bootstrap": 0})
     run(seqs, hub, cfg, get_sam, folder, manifest, data.root.parent / "sam3-output", chosen, lambda p, m: log.info("%3.0f%% %s", p * 100, m) if "SAM 3:" in m else None)
     return folder

@@ -58,7 +58,7 @@ export interface Result {
   timing: Timing
 }
 
-export type Extractor = 'diffusion' | 'dinov2' | 'clip' | 'hybrid' | 'sam3' | 'color_hist'
+export type Extractor = 'diffusion' | 'dinov2' | 'clip' | 'sam3' | 'color_hist'
 export type ContourMethod = 'none' | 'kass' | 'gac' | 'morph_gac' | 'chan_vese'
 
 export interface Config {
@@ -74,12 +74,12 @@ export interface Config {
     convergence: number; max_shift: number; temporal: boolean
   }
   features: {
-    primary: Extractor; compare: Extractor[]; crop_size: number; context: number; mask_background: boolean
-    aggregation: 'mask_pool' | 'global'; diffusion_timestep: number; diffusion_layers: number[]; diffusion_ensemble: number; seed: number
+    primary: Extractor | 'combined'; combine: Extractor[]; compare: Extractor[]; crop_size: number; context: number; mask_background: boolean
+    readout: 'parts' | 'mean'; diffusion_timestep: number; diffusion_layers: number[]; diffusion_ensemble: number; seed: number
   }
   memory: { auto_remember: boolean; frozen: boolean; max_objects: number; max_references: number; min_quality: number; refresh_s: number; min_novelty: number }
   recovery: {
-    enabled: boolean; metric: 'cosine' | 'euclidean'; threshold: number | null; margin: number; votes: number; vote_window: number
+    enabled: boolean; threshold: number; margin: number; votes: number; vote_window: number
     spatial_weight: number; confirm_frames: number; lost_after_s: number; partial_ratio: number
   }
 }

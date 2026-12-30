@@ -45,7 +45,6 @@ def cfg():
     c = PipelineConfig(prompts=["cup"])
     c.features.primary, c.features.compare = "color_hist", ["color_hist"]
     c.features.crop_size = 224
-    c.recovery.threshold = 0.8
     c.memory.refresh_s = 0.5
     c.memory.min_quality = 0.3
     return c

@@ -66,7 +66,7 @@ def environment() -> dict:
     import os
 
     versions = {}
-    for name in ("torch", "torchvision", "transformers", "diffusers", "numpy", "cv2", "skimage", "faiss", "fastapi"):
+    for name in ("torch", "torchvision", "transformers", "diffusers", "numpy", "cv2", "skimage", "fastapi"):
         try:
             versions[name] = __import__(name).__version__
         except Exception:

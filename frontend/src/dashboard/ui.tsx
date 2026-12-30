@@ -25,10 +25,13 @@ export const FEATURES: Record<Extractor, { name: string; color: string }> = {
   diffusion: { name: 'Diffusion (SD 2.1)', color: '#338ced' },
   dinov2: { name: 'DINOv2', color: '#e76624' },
   clip: { name: 'CLIP', color: '#00a888' },
-  hybrid: { name: 'Diffusion + DINOv2', color: '#e24d8b' },
   sam3: { name: 'SAM 3', color: '#d28e05' },
-  color_hist: { name: 'Color histogram', color: '#9887ef' },
+  color_hist: { name: 'Color histogram', color: '#e24d8b' },
 }
+
+/** What decides about identity: one feature or a mix. */
+export const DECIDE = [['combined', 'Several features combined'], ...Object.entries(FEATURES).map(([k, v]) => [k, v.name] as const)] as const
+export const names = (ids: string) => ids.split('+').map((k) => FEATURES[k as Extractor]?.name ?? k).join(' + ')
 
 export const ago = (t: number): string => {
   const s = Date.now() / 1000 - t

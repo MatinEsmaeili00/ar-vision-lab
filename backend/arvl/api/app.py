@@ -17,7 +17,8 @@ from .. import __version__
 from ..config import PipelineConfig, Settings, get_settings
 from ..evaluation.clips import ExperimentRunner
 from ..evaluation.sequences import methods
-from ..features.registry import DEFAULT_THRESHOLDS, FeatureHub
+from ..features import calibration
+from ..features.registry import FeatureHub
 from ..live import GPU, SessionManager, pack
 from ..media import MediaLibrary
 from ..memory.store import MemoryStore
@@ -109,7 +110,9 @@ def create_app(settings: Settings | None = None, model=None) -> FastAPI:
                         if i == 0:
                             session.add_object_at(480, 270)
                     session.close()
-                    for name in dict.fromkeys([sessions.default.features.primary, *sessions.default.features.compare]):
+                    features = sessions.default.features
+                    deciding = features.combine if features.primary == "combined" else [features.primary]
+                    for name in dict.fromkeys([*deciding, *features.compare]):
                         hub.get(name)
                 await loop.run_in_executor(GPU, warm)
             state["ready"] = True
@@ -552,7 +555,7 @@ def create_app(settings: Settings | None = None, model=None) -> FastAPI:
     @app.get("/api/system", dependencies=[admin])
     def system_info():
         return {**system.snapshot(s.data_dir), "ready": state["ready"], "error": state["error"], "model": model.info(),
-                "extractors": hub.loaded(), "thresholds": DEFAULT_THRESHOLDS,
+                "extractors": hub.loaded(), "calibration": calibration.table(),
                 "storage": {"data": str(s.data_dir), "nas": s.nas_dir or None, "clips": system.folder_size(media.root)}}
 
     @app.get("/api/config/default", dependencies=[admin])

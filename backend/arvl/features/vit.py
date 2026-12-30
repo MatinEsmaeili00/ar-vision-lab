@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 import torch
 
-from .base import Crop, FeatureExtractor, pool_dense
+from .base import Crop, FeatureExtractor, pool_cells
 
 
 class _VitExtractor(FeatureExtractor):
@@ -26,12 +26,12 @@ class _VitExtractor(FeatureExtractor):
         return ((x - mean) / std).to(self.dtype)
 
     @torch.inference_mode()
-    def _extract(self, crop: Crop, dense: bool):
-        tokens, pooled = self._forward(self._pixels(crop))
-        side = self.input_size // self.patch
-        grid = tokens[0, -side * side :].permute(1, 0).reshape(-1, side, side)
-        vector = pooled[0] if self.cfg.aggregation == "global" else pool_dense(grid, crop.mask)
-        return vector.float().cpu().numpy(), grid.float().cpu().numpy() if dense else None
+    def raw(self, crops: list[Crop]) -> list[np.ndarray]:
+        out, side = [], self.input_size // self.patch
+        for c in crops:
+            tokens = self._forward(self._pixels(c))
+            out.append(pool_cells(tokens[0, -side * side :].permute(1, 0).reshape(-1, side, side), c.mask))
+        return out
 
 
 class DinoV2Extractor(_VitExtractor):
@@ -47,8 +47,7 @@ class DinoV2Extractor(_VitExtractor):
         self.revision = getattr(self.model.config, "_commit_hash", "") or ""
 
     def _forward(self, x):
-        out = self.model(pixel_values=x)
-        return out.last_hidden_state, out.last_hidden_state[:, 0]
+        return self.model(pixel_values=x).last_hidden_state
 
 
 class ClipExtractor(_VitExtractor):
@@ -69,5 +68,4 @@ class ClipExtractor(_VitExtractor):
     def _forward(self, x):
         out = self.model(pixel_values=x)
         # Project patch tokens the same way CLIP projects its global token, so both live in CLIP space.
-        patches = self.model.visual_projection(self.model.vision_model.post_layernorm(out.last_hidden_state))
-        return patches, out.image_embeds
+        return self.model.visual_projection(self.model.vision_model.post_layernorm(out.last_hidden_state))

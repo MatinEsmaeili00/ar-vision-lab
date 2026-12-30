@@ -53,7 +53,7 @@ def get_settings() -> Settings:
 
 
 ContourMethod = Literal["none", "kass", "gac", "morph_gac", "chan_vese"]
-ExtractorName = Literal["diffusion", "dinov2", "clip", "hybrid", "sam3", "color_hist"]
+ExtractorName = Literal["diffusion", "dinov2", "clip", "sam3", "color_hist"]
 
 
 class ContourConfig(BaseModel):
@@ -72,17 +72,18 @@ class ContourConfig(BaseModel):
 
 
 class FeatureConfig(BaseModel):
-    primary: ExtractorName = "diffusion"
-    compare: list[ExtractorName] = Field(default_factory=lambda: ["diffusion", "dinov2", "clip", "color_hist"])
+    # What decides about identity: one feature, or "combined" = the average of several.
+    primary: ExtractorName | Literal["combined"] = "combined"
+    combine: list[ExtractorName] = Field(default_factory=lambda: ["color_hist", "dinov2", "clip"], min_length=1)
+    compare: list[ExtractorName] = Field(default_factory=list)  # also computed, only for inspection
     crop_size: int = Field(512, ge=224, le=768)
     context: float = Field(0.15, ge=0, le=1.0)  # extra border around the box, share of its size
     mask_background: bool = True
-    aggregation: Literal["mask_pool", "global"] = "mask_pool"
-    diffusion_timestep: int = Field(261, ge=0, le=999)
-    diffusion_layers: list[int] = Field(default_factory=lambda: [1])  # UNet up_blocks
+    readout: Literal["parts", "mean"] = "parts"  # compare 16 x 16 cells, or one average vector
+    diffusion_timestep: int = Field(1, ge=0, le=999)
+    diffusion_layers: list[int] = Field(default_factory=lambda: [2], min_length=1)  # UNet up_blocks
     diffusion_ensemble: int = Field(1, ge=1, le=8)
     seed: int = 0
-    hybrid_weight: float = Field(0.5, ge=0, le=1)  # share of diffusion in the diffusion + DINOv2 mix
 
 
 class MemoryConfig(BaseModel):
@@ -92,17 +93,17 @@ class MemoryConfig(BaseModel):
     max_references: int = Field(12, ge=1, le=100)
     min_quality: float = Field(0.55, ge=0, le=1)
     refresh_s: float = Field(4.0, ge=0.2, le=120)  # at most one new reference per object in this time
-    min_novelty: float = Field(0.04, ge=0, le=1)  # 1-similarity a new reference must add
+    min_novelty: float = Field(0.15, ge=0, le=1)  # 1-similarity a new reference must add
 
 
 class RecoveryConfig(BaseModel):
     enabled: bool = True
-    metric: Literal["cosine", "euclidean"] = "cosine"
-    threshold: float | None = None  # None = calibrated default of the extractor
-    margin: float = Field(0.03, ge=0, le=1)  # lead over the second best identity
+    # Match scores are calibrated: 0.5 is the measured border between "same" and "other object".
+    threshold: float = Field(0.5, ge=0.01, le=0.99)
+    margin: float = Field(0.3, ge=0, le=3)  # lead over the second best, in standard deviations
     votes: int = Field(3, ge=1, le=15)
     vote_window: int = Field(5, ge=1, le=30)
-    spatial_weight: float = Field(0.05, ge=0, le=1)
+    spatial_weight: float = Field(0.3, ge=0, le=3)  # bonus near the expected place, same unit
     confirm_frames: int = Field(3, ge=1, le=30)  # missing frames before "potentially occluded" is upgraded
     lost_after_s: float = Field(120.0, ge=1, le=86400)
     partial_ratio: float = Field(0.65, ge=0.05, le=1)  # visible area / usual area

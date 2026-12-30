@@ -24,7 +24,8 @@ from scipy.optimize import linear_sum_assignment
 
 from ..config import PipelineConfig
 from ..features.base import make_crop
-from ..features.registry import DEFAULT_THRESHOLDS, FeatureHub
+from ..features import calibration
+from ..features.registry import FeatureHub
 from ..memory.store import MemoryStore
 from ..tracking.motion import BoxKalman
 from ..types import Detection
@@ -46,7 +47,7 @@ class State(str, Enum):
 
 
 WHOLE = 0.88  # below this visible share a view is not used to learn looks or motion
-DOUBT = 0.1  # this far below the match threshold, a track is no longer believed
+DOUBT = 1.0  # this many standard deviations below the border, a track is no longer believed
 
 SEEN = {State.VISIBLE, State.PARTIAL, State.RECOVERED}
 
@@ -105,17 +106,17 @@ class IdentityManager:
 
     # ---- settings ----------------------------------------------------------
     @property
-    def extractor(self) -> str:
-        return self.cfg.features.primary
+    def deciding(self) -> list[str]:
+        """The features that decide. The others are only computed for inspection."""
+        f = self.cfg.features
+        return list(dict.fromkeys(f.combine)) if f.primary == "combined" else [f.primary]
 
     @property
-    def threshold(self) -> float:
-        t = self.cfg.recovery.threshold
-        return DEFAULT_THRESHOLDS[self.extractor] if t is None else t
+    def border(self) -> float:
+        return calibration.from_score(self.cfg.recovery.threshold)
 
     def names(self) -> list[str]:
-        f = self.cfg.features
-        return list(dict.fromkeys([f.primary, *f.compare]))
+        return list(dict.fromkeys([*self.deciding, *self.cfg.features.compare]))
 
     # ---- main step ---------------------------------------------------------
     def update(self, frame: np.ndarray, dets: list[Detection], t: float, frame_grid=None) -> list[dict]:
@@ -159,17 +160,16 @@ class IdentityManager:
             if self._visible_share(obj, d) < 0.5 and t - obj.returned < 2.0:
                 self._set(obj, State.CANDIDATE, t, "coming back, not enough visible yet")
                 return
-            vec = self._features(frame, d, grid, [self.extractor])
-            score = self._score(vec, obj.oid)
-            obj.similarity = score
-            if self.cfg.recovery.enabled and score is not None and score < self.threshold - DOUBT:
+            score = self._score(self._features(frame, d, grid, self.deciding), obj.oid)
+            obj.similarity = _shown(score)
+            if self.cfg.recovery.enabled and score is not None and score < self.border - DOUBT:
                 obj.pending_frames += 1
                 if obj.pending_frames >= self.cfg.recovery.votes:
                     self._detach(obj, d, t, score)
                 return  # look again before deciding
             self._set(obj, State.RECOVERED, t, "SAM 3 kept the track")
             obj.recoveries += 1
-            self.store.log("recovered", obj.oid, t, self.session, by="sam3", gap_s=round(gap, 2), score=score)
+            self.store.log("recovered", obj.oid, t, self.session, by="sam3", gap_s=round(gap, 2), score=_shown(score))
             obj.pending_frames, obj.returned = 0, None
         obj.missing = 0
 
@@ -209,10 +209,10 @@ class IdentityManager:
         obj.last_ref = t
         vecs = self._features(frame, d, grid)
         score = self._score(vecs, obj.oid)
-        obj.similarity = score
-        if score is not None and 1 - score < m.min_novelty:
+        obj.similarity = _shown(score)
+        if self._familiar(vecs, obj.oid, 1 - m.min_novelty):
             return  # nothing new to learn from this view
-        if score is not None and score < self.threshold - DOUBT:
+        if score is not None and score < self.border - DOUBT:
             # Unlike everything known. Either a bad mask, or the tracker slid onto another object.
             # Never learn from it; look again soon, and let go if it stays that way.
             obj.last_ref = t - m.refresh_s + 0.4
@@ -229,7 +229,7 @@ class IdentityManager:
             return
         self.store.add_reference(
             obj.oid, t, quality, self._norm(d.box, frame.shape), crop.image, crop.mask,
-            {f.key: f.vector for f in vecs.values()}, source, self.cfg.memory.max_references)
+            {f.key: f.cells for f in vecs.values()}, source, self.cfg.memory.max_references)
         obj.last_ref = t
 
     def _detach(self, obj: Live, d: Detection, t: float, score: float) -> None:
@@ -237,11 +237,11 @@ class IdentityManager:
         self.owner.pop(d.track_id, None)
         obj.track_id, obj.pending_frames, obj.missing = None, 0, self.cfg.recovery.confirm_frames
         obj.switches += 1
-        self._set(obj, State.OCCLUDED, t, f"its track moved to something else ({score:.2f})")
+        self._set(obj, State.OCCLUDED, t, f"its track moved to something else, match {_shown(score):.2f}")
         c = Candidate(d.track_id, d.label, t)
         c.state = State.UNCERTAIN
         self.candidates[d.track_id] = c
-        self.store.log("track_rejected", obj.oid, t, self.session, track=d.track_id, score=round(score, 3))
+        self.store.log("track_rejected", obj.oid, t, self.session, track=d.track_id, score=_shown(score))
 
     # ---- missing objects ---------------------------------------------------
     def _missing(self, obj: Live, dets, t, shape) -> None:
@@ -279,21 +279,15 @@ class IdentityManager:
                 self._enrol_when_stable(c, d, frame, t, quality, grid)
                 continue
             vecs = self._features(frame, d, grid)
-            if self.extractor not in vecs:
-                continue
-            f = vecs[self.extractor]
-            hits = self.store.search(f.vector, f.key, d.label, r.metric, exclude=self._taken())
-            hits = [h for h in hits if self.namespace is None or h["id"] in self.namespace]
-            for hit in hits:
-                hit["appearance"] = hit["score"]
-                hit["score"] += r.spatial_weight * self._spatial(hit["id"], d.box, t, frame.shape[:2])
-            c.best = hits[:5]
+            looks = self._match(vecs, d.label, exclude=self._taken(), only=self.namespace)
+            hits = {i: z + r.spatial_weight * self._spatial(i, d.box, t, frame.shape[:2]) for i, z in looks.items()}
+            c.best = [{"id": i, "score": _shown(z), "looks": _shown(looks[i])} for i, z in sorted(hits.items(), key=lambda kv: -kv[1])[:5]]
             if c.state == State.NEW and len(c.votes) < r.votes and hits:
                 c.state = State.CANDIDATE  # there is something to compare with: undecided
             c.looks.append((d, vecs, quality))
             del c.looks[:-3]
             cands.append((c, d, quality))
-            table.append({h["id"]: h["score"] for h in hits})
+            table.append(hits)
         if not cands:
             return
 
@@ -301,7 +295,7 @@ class IdentityManager:
         ids = sorted({i for row in table for i in row})
         choice = {}
         if ids:
-            cost = np.array([[-row.get(i, -1.0) for i in ids] for row in table])
+            cost = np.array([[-row.get(i, -50.0) for i in ids] for row in table])
             for a, b in zip(*linear_sum_assignment(cost)):
                 choice[a] = ids[b]
         for n, (c, d, quality) in enumerate(cands):
@@ -310,7 +304,7 @@ class IdentityManager:
     def _vote(self, c: Candidate, d, pick, scores, frame, t, quality, grid) -> None:
         r = self.cfg.recovery
         vote = None
-        if pick is not None and scores[pick] >= self.threshold:
+        if pick is not None and scores.get(pick, -50.0) >= self.border:
             rivals = [s for i, s in scores.items() if i != pick]
             vote = pick if not rivals or scores[pick] - max(rivals) >= r.margin else "ambiguous"
         c.votes.append(vote)
@@ -321,7 +315,7 @@ class IdentityManager:
                 self.store.log("identity_uncertain", None, t, self.session, track=c.track_id, best=c.best[:3])
             c.state = State.UNCERTAIN  # say so, and keep looking
         elif winner is not None and winner != "ambiguous" and n >= r.votes:
-            self._recover(winner, c, d, scores[winner] if winner in scores else None, frame, t, quality, grid)
+            self._recover(winner, c, d, _shown(scores.get(winner)), frame, t, quality, grid)
         elif winner is None and n >= r.votes:
             c.state = State.NEW
             self._enrol_when_stable(c, d, frame, t, quality, grid)
@@ -342,25 +336,24 @@ class IdentityManager:
         self.owner[c.track_id] = oid
         compared = self.compare(c)
         self.candidates.pop(c.track_id, None)
-        self._set(obj, State.RECOVERED, t, f"recognised by {self.extractor}, {score:.2f}" if score else "recognised")
-        self.store.log("recovered", oid, t, self.session, by=self.extractor, score=score,
+        self._set(obj, State.RECOVERED, t, f"recognised, match {score:.2f}" if score is not None else "recognised")
+        self.store.log("recovered", oid, t, self.session, by="+".join(self.deciding), score=score,
                        gap_s=round(gap, 2), delay_s=round(t - c.born, 2), track=c.track_id, ranking=c.best[:3], by_feature=compared)
         self.store.touch(oid, t, self._norm(d.box, frame.shape))
 
     def compare(self, c: Candidate) -> dict[str, list]:
-        """What every extractor would have said about this candidate. For inspection, not for deciding."""
-        if not c.looks:
-            return {}
-        return {
-            name: [{"id": h["id"], "score": round(h["score"], 4)}
-                   for h in self.store.search(f.vector, f.key, c.label, "cosine")[:3]]
-            for name, f in c.looks[-1][1].items()
-        }
+        """What every feature alone would have said about this candidate. For inspection only."""
+        out = {}
+        for name, f in (c.looks[-1][1] if c.looks else {}).items():
+            hits = self.store.search(f.cells, f.key, c.label, only=self.namespace)
+            out[name] = [{"id": i, "score": _shown(calibration.z(name, s)), "similarity": round(s, 4)}
+                         for i, s in sorted(hits.items(), key=lambda kv: -kv[1])[:3]]
+        return out
 
     def _enrol_when_stable(self, c: Candidate, d, frame, t, quality, grid) -> None:
         m = self.cfg.memory  # a view cut by the frame edge is a poor first look: wait, but not forever
         if m.auto_remember and not m.frozen and c.frames >= 3 and quality >= min(m.min_quality, 0.45) \
-                and (c.frames >= 20 or not self._at_edge(d.box, frame.shape[:2])) and self.store.count() < m.max_objects:
+                and (c.frames >= 8 or not self._at_edge(d.box, frame.shape[:2])) and self.store.count() < m.max_objects:
             self.remember(d, frame, t, grid)
 
     # ---- user actions ------------------------------------------------------
@@ -399,20 +392,29 @@ class IdentityManager:
         out = {}
         if crop is None:
             return out
-        for name in sorted(names or self.names(), key=lambda n: n == "hybrid"):
-            f = self.hub.join(out) if name == "hybrid" else None  # reuse what is there
-            f = f or self.hub.extract(name, crop, d.mask, grid)
+        for name in names or self.names():
+            f = self.hub.extract(name, crop, d.mask, grid)
             if f is not None:
                 out[name] = f
                 self.timing[name] = self.timing.get(name, 0.0) + f.ms
         return out
 
+    def _match(self, vecs: dict, label: str | None = None, exclude=frozenset(), only=None) -> dict[str, float]:
+        """Calibrated match (z, see features/calibration.py) with every stored object."""
+        names = [n for n in self.deciding if n in vecs]
+        if not names:
+            return {}
+        found = [self.store.search(vecs[n].cells, vecs[n].key, label, exclude, only) for n in names]
+        both = set.intersection(*(set(f) for f in found))
+        return {i: calibration.combined(names, {n: f[i] for n, f in zip(names, found)}) for i in both}
+
     def _score(self, vecs: dict, oid: str) -> float | None:
-        f = vecs.get(self.extractor)
-        if f is None:
-            return None
-        refs = self.store.vectors_of(oid, f.key)
-        return float((refs @ f.vector).max()) if len(refs) else None
+        return self._match(vecs, only={oid}).get(oid)
+
+    def _familiar(self, vecs: dict, oid: str, similarity: float) -> bool:
+        """Nearly the same as a stored view, for every deciding feature."""
+        own = [self.store.search(vecs[n].cells, vecs[n].key, only={oid}).get(oid) for n in self.deciding if n in vecs]
+        return bool(own) and all(s is not None and s > similarity for s in own)
 
     def _taken(self) -> set[str]:
         """Objects that are on screen now cannot be the one that just appeared."""
@@ -504,6 +506,10 @@ class IdentityManager:
                 "predicted_box": o.kalman.peek(t) if o.kalman and t - o.last_seen < 20 else None,
             })
         return out
+
+
+def _shown(z: float | None) -> float | None:
+    return None if z is None else round(calibration.to_score(z), 3)
 
 
 def _overlap(a, b) -> float:

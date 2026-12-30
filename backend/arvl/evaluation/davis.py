@@ -43,6 +43,15 @@ def card(shape: tuple[int, int], seed: int) -> np.ndarray:
     return cv2.resize(small, shape[::-1], interpolation=cv2.INTER_CUBIC)
 
 
+def relight(frame: np.ndarray, seed: int) -> np.ndarray:
+    """Another light: brightness curve and color of the light change, as after a lamp is switched on."""
+    rng = np.random.default_rng(seed)
+    gamma = float(np.exp(rng.choice([-1, 1]) * rng.uniform(0.35, 0.6)))
+    warmth = rng.choice([-1, 1]) * rng.uniform(0.12, 0.25)
+    gain = np.array([1 + warmth, 1.0, 1 - warmth])
+    return (np.clip((frame / 255.0) ** gamma * gain, 0, 1) * 255).astype(np.uint8)
+
+
 def cover(frame: np.ndarray, mask: np.ndarray, share: float, seed: int) -> tuple[np.ndarray, np.ndarray]:
     """Slide a card over the object from a random side until `share` of its pixels are hidden."""
     if share <= 0:

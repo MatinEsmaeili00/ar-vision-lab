@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import QRCode from 'qrcode'
 import { api, socketUrl, unpackFrame } from '../lib/api'
 import { colorOf, drawResult, drawVirtual, fit, hit, STATE_TEXT, type Layers } from '../lib/draw'
 import { FrameSender } from '../lib/stream'
 import type { Clip, Config, Result, SessionInfo } from '../lib/types'
-import { Check, FEATURES, Head, ms, Num, Pick, usePoll } from './ui'
+import { Check, DECIDE, Head, ms, names, Num, Pick, usePoll } from './ui'
 
 const VIEWS: Record<string, { name: string; layers: Layers; virtual?: boolean }> = {
   original: { name: 'Camera', layers: {} },
@@ -260,7 +260,6 @@ function Objects({ result, selected, onSelect, remember }: { result: Result | nu
 }
 
 function Tune({ config: c, patch }: { config: Config; patch: (p: any) => void }) {
-  const fx = useMemo(() => Object.entries(FEATURES).map(([k, v]) => [k, v.name] as const), [])
   const m = c.contour.method
   return (
     <>
@@ -269,9 +268,10 @@ function Tune({ config: c, patch }: { config: Config; patch: (p: any) => void })
         <Check label="Recognise objects that come back" on={c.recovery.enabled} set={(enabled) => patch({ recovery: { enabled } })} />
         <Check label="Remember new objects by itself" on={c.memory.auto_remember} set={(auto_remember) => patch({ memory: { auto_remember } })} />
         <Check label="Freeze memory" on={c.memory.frozen} set={(frozen) => patch({ memory: { frozen } })} />
-        <Pick label="Decide with" value={c.features.primary} set={(primary) => patch({ features: { primary } })} options={fx as any} />
+        <Pick label="Decide with" value={c.features.primary} set={(primary) => patch({ features: { primary } })} options={DECIDE as any} />
+        {c.features.primary === 'combined' && <p className="dim">{names(c.features.combine.join('+'))}</p>}
         <Num label="Frames that must agree" value={c.recovery.votes} set={(votes) => patch({ recovery: { votes } })} min={1} max={10} />
-        <Num label="Lead over the second best" value={c.recovery.margin} set={(margin) => patch({ recovery: { margin } })} min={0} max={0.3} step={0.01} />
+        <Num label="Lead over the second best" value={c.recovery.margin} set={(margin) => patch({ recovery: { margin } })} min={0} max={2} step={0.1} />
       </section>
       <section className="card">
         <h2>Edge refinement</h2>

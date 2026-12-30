@@ -1,5 +1,9 @@
 """Common interface of all feature extractors.
 
+An object is described by the cells of a 16 x 16 grid over its crop, not by one average: when half of
+it is covered, the visible cells still find their partners. The ablation in research/results/ shows
+that this helps every model, most of all under covering.
+
 A fair comparison needs the same input for everyone, so cropping and masking happen here once
 (`make_crop`) and every extractor gets the identical crop and mask.
 
@@ -18,6 +22,7 @@ import cv2
 import numpy as np
 
 from ..config import FeatureConfig
+from . import calibration
 
 
 @dataclass
@@ -29,10 +34,9 @@ class Crop:
 
 @dataclass
 class Feature:
-    vector: np.ndarray  # float32, L2-normalised
+    cells: np.ndarray  # n x C float32, every row has length 1. n = 1 for one vector per object
     key: str
     ms: float
-    dense: np.ndarray | None = None  # C x h x w, only when asked for
 
 
 def make_crop(frame: np.ndarray, mask: np.ndarray, box, cfg: FeatureConfig) -> Crop | None:
@@ -63,21 +67,30 @@ def make_crop(frame: np.ndarray, mask: np.ndarray, box, cfg: FeatureConfig) -> C
     return Crop(image, small, (X0, Y0, X0 + S, Y0 + S))
 
 
-def normalise(v: np.ndarray) -> np.ndarray:
-    v = np.asarray(v, np.float32).ravel()
-    return v / (np.linalg.norm(v) + 1e-8)
+GRID = 16  # cells per side that an object crop is divided into
+SEEN = 0.35  # a cell counts when this share of it is object
 
 
-def pool_dense(dense, mask: np.ndarray):
-    """Mean of the feature cells covered by the object. `dense` is a C x h x w torch tensor."""
+def pool_cells(dense, mask: np.ndarray, grid: int | None = GRID) -> np.ndarray:
+    """One vector per visible cell (n x C). `dense` is a C x h x w torch tensor; the mask covers the
+    same picture. Only object pixels are averaged. `grid=None` keeps the cells of the model."""
     import torch
+    import torch.nn.functional as F
 
-    h, w = dense.shape[-2:]
-    weight = cv2.resize(mask.astype(np.float32), (w, h), interpolation=cv2.INTER_AREA)
-    if weight.max() < 1e-3:
-        weight[:] = 1.0
-    wt = torch.from_numpy(weight).to(dense.device, torch.float32)
-    return (dense.float() * wt).sum((-2, -1)) / wt.sum()
+    m = torch.from_numpy(mask).to(dense.device).float()[None, None]
+    m = F.interpolate(m, dense.shape[-2:], mode="area")[0]
+    value, weight = dense.float() * m, m
+    if grid and dense.shape[-1] > grid:
+        value, weight = F.adaptive_avg_pool2d(value, grid), F.adaptive_avg_pool2d(m, grid)
+    value, weight = value.flatten(1), weight.flatten()
+    keep = weight > SEEN
+    if not keep.any():  # very small object: take what is there
+        keep = weight >= weight.max()
+    return (value[:, keep] / weight[keep].clamp(min=1e-4)).T.cpu().numpy().astype(np.float32)
+
+
+def unit_rows(x: np.ndarray) -> np.ndarray:
+    return x / (np.linalg.norm(x, axis=-1, keepdims=True) + 1e-8)
 
 
 class FeatureExtractor(ABC):
@@ -92,7 +105,8 @@ class FeatureExtractor(ABC):
         """Everything that changes the numbers."""
         return {
             "model": self.model_id, "revision": self.revision, "crop": self.cfg.crop_size,
-            "context": self.cfg.context, "mask_bg": self.cfg.mask_background, "agg": self.cfg.aggregation,
+            "context": self.cfg.context, "mask_bg": self.cfg.mask_background, "readout": self.cfg.readout,
+            "center": calibration.center_version(self.name),
         }
 
     @property
@@ -107,13 +121,19 @@ class FeatureExtractor(ABC):
         pass
 
     @abstractmethod
-    def _extract(self, crop: Crop, dense: bool) -> tuple[np.ndarray, np.ndarray | None]: ...
+    def raw(self, crops: list[Crop]) -> list[np.ndarray]:
+        """Cells (n x C) of each crop, before centering."""
 
-    def extract_many(self, crops: list[Crop]) -> list[np.ndarray]:
-        """Vectors of many crops. Extractors with a fast batch path override this."""
-        return [normalise(self._extract(c, False)[0]) for c in crops]
+    def finish(self, cells: np.ndarray) -> np.ndarray:
+        """Remove the part that all objects share, then bring every cell to length 1."""
+        if self.cfg.readout == "mean":
+            cells = cells.mean(0, keepdims=True)
+        center = calibration.center(self.name)
+        if center is not None and center.shape[0] == cells.shape[1]:
+            cells = cells - center
+        return unit_rows(cells)
 
-    def extract(self, crop: Crop, dense: bool = False) -> Feature:
+    def extract(self, crop: Crop) -> Feature:
         start = time.perf_counter()
-        vector, grid = self._extract(crop, dense)
-        return Feature(normalise(vector), self.key, (time.perf_counter() - start) * 1000, grid)
+        cells = self.finish(self.raw([crop])[0])
+        return Feature(cells, self.key, (time.perf_counter() - start) * 1000)

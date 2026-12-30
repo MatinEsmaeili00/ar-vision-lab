@@ -20,7 +20,6 @@ opencv-python-headless
 pillow
 imageio
 imageio-ffmpeg
-faiss-cpu
 psutil
 nvidia-ml-py
 pyyaml

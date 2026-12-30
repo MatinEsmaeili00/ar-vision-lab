@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { api } from '../lib/api'
 import { STATE_TEXT } from '../lib/draw'
 import type { MemoryDetail, MemoryObject } from '../lib/types'
-import { ago, FEATURES, Head, usePoll } from './ui'
+import { ago, FEATURES, Head, names as featureNames, usePoll } from './ui'
 
 const EVENT: Record<string, string> = { remembered: 'Remembered', disappeared: 'Disappeared', recovered: 'Recognised again', identity_uncertain: 'Not sure', track_rejected: 'Tracker was on the wrong object' }
 
@@ -62,7 +62,7 @@ function Detail({ id, names, act, onGone }: { id: string; names: Record<string, 
             <time>{new Date(e.ts * 1000).toLocaleTimeString()}</time>
             <div>
               <strong>{EVENT[e.type] ?? e.type}</strong>
-              {e.type === 'recovered' && <span>{e.data.by === 'sam3' ? 'SAM 3 kept the track' : `by ${FEATURES[e.data.by as keyof typeof FEATURES]?.name ?? e.data.by}`}, after {e.data.gap_s} s{e.data.score != null && `, match ${e.data.score.toFixed(2)}`}</span>}
+              {e.type === 'recovered' && <span>{e.data.by === 'sam3' ? 'SAM 3 kept the track' : `by ${featureNames(e.data.by)}`}, after {e.data.gap_s} s{e.data.score != null && `, match ${e.data.score.toFixed(2)}`}</span>}
               {e.type === 'disappeared' && <span>{e.data.reason}</span>}
               {e.type === 'track_rejected' && <span>match only {e.data.score}</span>}
               {e.data.by_feature && <Compare rows={e.data.by_feature} id={id} names={names} />}
@@ -78,11 +78,11 @@ function Detail({ id, names, act, onGone }: { id: string; names: Record<string, 
 function Compare({ rows, id, names }: { rows: Record<string, { id: string; score: number }[]>; id: string; names: Record<string, string> }) {
   return (
     <table className="compare">
-      <thead><tr><th>Feature</th><th>First choice</th><th>Similarity</th><th>Second best</th></tr></thead>
+      <thead><tr><th>Feature</th><th>First choice</th><th>Match</th><th>Second best</th></tr></thead>
       <tbody>{Object.entries(rows).map(([k, r]) => (
         <tr key={k}>
           <td><i style={{ background: FEATURES[k as keyof typeof FEATURES]?.color }} />{FEATURES[k as keyof typeof FEATURES]?.name ?? k}</td>
-          <td>{r[0] ? `${names[r[0].id] ?? r[0].id}${r[0].id === id ? '' : ', a different one'}` : 'none'}</td><td className="num">{r[0]?.score.toFixed(3) ?? '–'}</td><td className="num">{r[1]?.score.toFixed(3) ?? '–'}</td>
+          <td>{r[0] ? `${names[r[0].id] ?? r[0].id}${r[0].id === id ? '' : ', a different one'}` : 'none'}</td><td className="num">{r[0]?.score.toFixed(2) ?? '–'}</td><td className="num">{r[1]?.score.toFixed(2) ?? '–'}</td>
         </tr>
       ))}</tbody>
     </table>

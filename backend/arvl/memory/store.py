@@ -4,8 +4,8 @@ Survives restarts. Every vector carries the `key` of the representation that mad
 only ever looks at vectors with the same key, so features of different models can never be
 compared by accident.
 
-FAISS is used through `IndexFlatIP`, which is exact: with a few hundred objects there is no
-reason to accept approximate neighbours.
+A stored view is a set of cells, see features/base.py. Search is exact: with a few hundred objects
+there is no reason to accept approximate neighbours.
 """
 from __future__ import annotations
 
@@ -19,7 +19,6 @@ import zipfile
 from pathlib import Path
 
 import cv2
-import faiss
 import numpy as np
 
 SCHEMA = """
@@ -41,7 +40,36 @@ CREATE INDEX IF NOT EXISTS events_object ON events(object_id, ts);
 CREATE TABLE IF NOT EXISTS relations(
   a TEXT NOT NULL, b TEXT NOT NULL, seen INTEGER NOT NULL, dx REAL, dy REAL, PRIMARY KEY(a, b));
 """
-FORMAT = "ar-vision-lab-memory/1"
+FORMAT = "ar-vision-lab-memory/2"
+CELLS_KEPT = 64  # per stored view; enough to find partners, a quarter of the space
+
+
+def thin(cells: np.ndarray, most: int = CELLS_KEPT) -> np.ndarray:
+    """At most `most` rows, evenly picked over the object."""
+    return cells if len(cells) <= most else cells[np.linspace(0, len(cells) - 1, most).round().astype(int)]
+
+
+def _cells(row) -> np.ndarray:
+    return np.frombuffer(row["data"], np.float16).reshape(-1, row["dim"]).astype(np.float32)
+
+
+class _Bank:
+    """All stored cells of one representation, grouped by object."""
+
+    def __init__(self, rows):
+        self.dim = rows[0]["dim"]
+        parts, self.spans, at = [], {}, 0
+        for r in rows:
+            c = _cells(r)
+            start = self.spans.get(r["object_id"], (at, at))[0]
+            at += len(c)
+            self.spans[r["object_id"]] = (start, at)
+            parts.append(c)
+        self.cells = np.concatenate(parts)
+
+    def compare(self, q: np.ndarray, oid: str) -> float:
+        a, b = self.spans[oid]
+        return float((q @ self.cells[a:b].T).max(1).mean())
 
 
 class MemoryStore:
@@ -54,7 +82,7 @@ class MemoryStore:
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.executescript(SCHEMA)
         self.lock = threading.RLock()
-        self._index: dict[str, tuple[faiss.Index, list[str]]] = {}
+        self._banks: dict[str, _Bank | None] = {}
 
     # ---- objects -----------------------------------------------------------
     def create(self, label: str, ts: float, name: str | None = None) -> str:
@@ -89,14 +117,14 @@ class MemoryStore:
         with self.lock, self.db:
             gone = self.db.execute("DELETE FROM objects WHERE id=?", (oid,)).rowcount
             self.db.execute("DELETE FROM relations WHERE a=? OR b=?", (oid, oid))
-            self._index.clear()
+            self._banks.clear()
         return bool(gone)
 
     def clear(self) -> None:
         with self.lock, self.db:
             for table in ("vectors", "refs", "objects", "events", "relations"):
                 self.db.execute(f"DELETE FROM {table}")
-            self._index.clear()
+            self._banks.clear()
 
     def count(self) -> int:
         with self.lock:
@@ -132,15 +160,15 @@ class MemoryStore:
                 "INSERT INTO refs VALUES(?,?,?,?,?,?,?,?)",
                 (rid, oid, ts, quality, json.dumps([float(v) for v in box]), jpg, png, source),
             )
-            for key, vec in vectors.items():
-                v = np.asarray(vec, np.float32)
-                self.db.execute("INSERT INTO vectors VALUES(?,?,?,?,?)", (rid, oid, key, v.size, v.tobytes()))
+            for key, cells in vectors.items():
+                v = thin(np.atleast_2d(cells)).astype(np.float16)
+                self.db.execute("INSERT INTO vectors VALUES(?,?,?,?,?)", (rid, oid, key, v.shape[1], v.tobytes()))
             extra = self.db.execute(
                 "SELECT id FROM refs WHERE object_id=? ORDER BY ts", (oid,)
             ).fetchall()
             if len(extra) > limit:
                 self._drop_one(oid, [r["id"] for r in extra])
-            self._index.clear()
+            self._banks.clear()
         return rid
 
     def _drop_one(self, oid: str, ids: list[str]) -> None:
@@ -151,11 +179,11 @@ class MemoryStore:
         drop = ids[1]
         if key:
             rows = self.db.execute(
-                "SELECT ref_id, data FROM vectors WHERE object_id=? AND key=?", (oid, key["key"])
+                "SELECT ref_id, dim, data FROM vectors WHERE object_id=? AND key=?", (oid, key["key"])
             ).fetchall()
             names = [r["ref_id"] for r in rows]
-            m = np.stack([np.frombuffer(r["data"], np.float32) for r in rows])
-            sim = m @ m.T
+            views = [_cells(r) for r in rows]
+            sim = np.array([[(a @ b.T).max(1).mean() for b in views] for a in views])
             np.fill_diagonal(sim, -1)
             for i in np.argsort(-sim.max(1)):
                 if names[i] not in (ids[0], ids[-1]):
@@ -176,37 +204,30 @@ class MemoryStore:
             row = self.db.execute(f"SELECT {column} AS d FROM refs WHERE id=?", (rid,)).fetchone()
         return row["d"] if row else None
 
-    def vectors_of(self, oid: str, key: str) -> np.ndarray:
-        with self.lock:
-            rows = self.db.execute("SELECT data FROM vectors WHERE object_id=? AND key=?", (oid, key)).fetchall()
-        return np.stack([np.frombuffer(r["data"], np.float32) for r in rows]) if rows else np.zeros((0, 1), np.float32)
-
     # ---- search ------------------------------------------------------------
-    def search(self, vector: np.ndarray, key: str, label: str | None = None, metric: str = "cosine",
-               exclude: set[str] = frozenset()) -> list[dict]:
-        """Best similarity per object, highest first. Score is in [-1, 1] for both metrics."""
+    def _bank_of(self, key: str) -> "_Bank | None":
+        if key not in self._banks:
+            rows = self.db.execute("SELECT object_id, dim, data FROM vectors WHERE key=? ORDER BY object_id", (key,)).fetchall()
+            self._banks[key] = _Bank(rows) if rows else None
+        return self._banks[key]
+
+    def search(self, cells: np.ndarray, key: str, label: str | None = None, exclude: set[str] = frozenset(),
+               only: set[str] | None = None) -> dict[str, float]:
+        """Similarity of a look (n x C cells of length 1) to every stored object.
+
+        Each cell looks for its best partner among all stored views of an object; the similarity is
+        the average. With one cell per view this is the usual "best cosine over all views".
+        """
         with self.lock:
-            if key not in self._index:
-                rows = self.db.execute("SELECT object_id, data FROM vectors WHERE key=?", (key,)).fetchall()
-                if not rows:
-                    return []
-                m = np.stack([np.frombuffer(r["data"], np.float32) for r in rows])
-                index = faiss.IndexFlatIP(m.shape[1])
-                index.add(m)
-                self._index[key] = (index, [r["object_id"] for r in rows])
-            index, owners = self._index[key]
+            bank = self._bank_of(key)
             labels = dict(self.db.execute("SELECT id, label FROM objects").fetchall())
-        q = np.asarray(vector, np.float32)[None]
-        if q.shape[1] != index.d:
-            raise ValueError(f"vector has {q.shape[1]} dimensions, {key} stores {index.d}")
-        sims, idx = index.search(q, len(owners))
-        best: dict[str, float] = {}
-        for s, i in zip(sims[0], idx[0]):
-            oid = owners[i]
-            if oid not in best and oid not in exclude and (label is None or labels.get(oid) == label):
-                # Unit vectors: distance = sqrt(2-2cos). Mapped so that 1 = identical, like cosine.
-                best[oid] = float(s) if metric == "cosine" else float(1 - np.sqrt(max(2 - 2 * s, 0)))
-        return [{"id": o, "score": s} for o, s in sorted(best.items(), key=lambda kv: -kv[1])]
+        if bank is None:
+            return {}
+        q = np.atleast_2d(np.asarray(cells, np.float32))
+        if q.shape[1] != bank.dim:
+            raise ValueError(f"cells have {q.shape[1]} dimensions, {key} stores {bank.dim}")
+        return {o: bank.compare(q, o) for o in bank.spans
+                if o not in exclude and (only is None or o in only) and (label is None or labels.get(o) == label)}
 
     # ---- events and relations ----------------------------------------------
     def log(self, type_: str, object_id: str | None, ts: float, session: str = "", **data) -> None:
@@ -251,7 +272,7 @@ class MemoryStore:
                                 ("events", "ts,object_id,session,type,data"), ("relations", "*")):
                 dump[table] = [dict(r) for r in self.db.execute(f"SELECT {cols} FROM {table}")]
             vecs = self.db.execute("SELECT * FROM vectors").fetchall()
-            dump["vectors"] = [{k: r[k] for k in ("ref_id", "object_id", "key", "dim")} for r in vecs]
+            dump["vectors"] = [{**{k: r[k] for k in ("ref_id", "object_id", "key", "dim")}, "bytes": len(r["data"])} for r in vecs]
             z.writestr("memory.json", json.dumps(dump, indent=1))
             z.writestr("vectors.bin", b"".join(r["data"] for r in vecs))
             for r in self.db.execute("SELECT id, crop, mask FROM refs"):
@@ -282,12 +303,12 @@ class MemoryStore:
                             z.read(f"refs/{r['id']}.jpg"), z.read(f"refs/{r['id']}.png"), r["source"]))
                 at = 0
                 for v in dump["vectors"]:
-                    size = int(v["dim"]) * 4
+                    size = int(v["bytes"])
                     if v["object_id"] in new:
                         self.db.execute("INSERT INTO vectors VALUES(?,?,?,?,?)", (
                             v["ref_id"], v["object_id"], v["key"], v["dim"], blob[at : at + size]))
                     at += size
-                self._index.clear()
+                self._banks.clear()
         return len(new)
 
     def close(self) -> None:
