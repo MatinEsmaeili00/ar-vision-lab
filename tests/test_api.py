@@ -174,4 +174,17 @@ def test_no_experiment_with_mock_results(app, admin):
     r = admin.post("/api/experiments", json={"clips": ["x"], "methods": ["sam3"]})
     assert r.status_code == 409 and "MOCK" in r.json()["detail"]
     assert "combined" in [m["id"] for m in admin.get("/api/experiments").json()["methods"]]
-    assert admin.get("/api/experiments/..%2F..%2Fdata").status_code == 404
+    for bad in ("..%2F..%2Fdata", "a..b", ".hidden", "a%2Fb"):
+        assert admin.get(f"/api/experiments/{bad}").status_code in (404, 405), bad
+
+
+def test_experiment_names_with_a_dot_and_interrupted_runs(app, admin, tmp_path):
+    import json
+
+    for name in ("20260101-000000-tuning-doubt-0.5", "20260101-000001-clips"):
+        (tmp_path / "experiments" / name).mkdir(parents=True)
+        (tmp_path / "experiments" / name / "manifest.json").write_text(json.dumps({"id": name, "created": 1, "status": "running", "title": "t"}))
+        assert admin.get(f"/api/experiments/{name}").status_code == 200
+        assert admin.get(f"/api/experiments/{name}/manifest.json").status_code == 200
+    runs = {r["id"]: r["status"] for r in admin.get("/api/experiments").json()["runs"]}
+    assert runs["20260101-000001-clips"] == "stopped"

@@ -3,7 +3,7 @@
  "kind": "tuning-doubt-2.5",
  "title": "Identity after an occlusion: full pipeline",
  "created": 1798613609.1968136,
- "status": "running",
+ "status": "done",
  "config": {
   "prompts": [],
   "detect_threshold": 0.5,
@@ -192,5 +192,6 @@
  "seeds": {
   "card": 7,
   "bootstrap": 0
- }
+ },
+ "seconds": 94.2
 }
