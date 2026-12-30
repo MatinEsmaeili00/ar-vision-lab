@@ -1,0 +1,82 @@
+"""Loads extractors on demand and keeps one copy of each in memory."""
+from __future__ import annotations
+
+import logging
+import threading
+
+import numpy as np
+
+from ..config import FeatureConfig
+from .base import Crop, Feature, FeatureExtractor, normalise, pool_dense
+
+log = logging.getLogger("arvl.features")
+
+# Pre-calibration defaults. research/results/ holds the measurement behind each value.
+DEFAULT_THRESHOLDS = {"diffusion": 0.80, "dinov2": 0.70, "clip": 0.80, "sam3": 0.80, "color_hist": 0.80}
+
+
+class Sam3RoiExtractor(FeatureExtractor):
+    """Mean of SAM 3's own backbone features under the mask. Free: they are already computed.
+
+    Unlike the others it sees the whole frame, not the crop, so background can leak in through
+    attention. Reported separately for that reason.
+    """
+
+    name, model_id = "sam3", "facebook/sam3 backbone, frame ROI"
+    needs_frame_features = True
+
+    def _signature(self) -> dict:
+        return {"model": self.model_id}
+
+    def _extract(self, crop, dense):
+        raise RuntimeError("use from_frame()")
+
+    def from_frame(self, grid, mask: np.ndarray) -> Feature:
+        vector = pool_dense(grid, mask).cpu().numpy()
+        return Feature(normalise(vector), f"{self.key}-{grid.shape[-1]}", 0.0)
+
+
+class FeatureHub:
+    def __init__(self, cfg: FeatureConfig):
+        self.cfg = cfg
+        self._loaded: dict[str, FeatureExtractor] = {}
+        self._lock = threading.Lock()
+
+    def get(self, name: str) -> FeatureExtractor:
+        with self._lock:
+            if name not in self._loaded:
+                ex = self._create(name)
+                log.info("loading feature extractor %s (%s)", name, ex.model_id)
+                ex.load()
+                self._loaded[name] = ex
+            return self._loaded[name]
+
+    def _create(self, name: str) -> FeatureExtractor:
+        if name == "color_hist":
+            from .color_hist import ColorHistExtractor as cls
+        elif name == "clip":
+            from .vit import ClipExtractor as cls
+        elif name == "dinov2":
+            from .vit import DinoV2Extractor as cls
+        elif name == "diffusion":
+            from .diffusion import DiffusionExtractor as cls
+        elif name == "sam3":
+            cls = Sam3RoiExtractor
+        else:
+            raise ValueError(f"unknown extractor {name!r}")
+        return cls(self.cfg)
+
+    def reconfigure(self, cfg: FeatureConfig) -> None:
+        """New settings change `key`, so old and new vectors can never be mixed up."""
+        self.cfg = cfg
+        for ex in self._loaded.values():
+            ex.cfg = cfg
+
+    def extract(self, name: str, crop: Crop, mask: np.ndarray, frame_grid=None) -> Feature | None:
+        ex = self.get(name)
+        if getattr(ex, "needs_frame_features", False):
+            return ex.from_frame(frame_grid, mask) if frame_grid is not None else None
+        return ex.extract(crop)
+
+    def loaded(self) -> list[dict]:
+        return [e.describe() for e in self._loaded.values()]
