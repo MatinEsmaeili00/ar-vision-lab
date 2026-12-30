@@ -106,3 +106,34 @@ def test_every_method_differs_only_in_its_own_setting(cfg):
     assert m["clip"][1].features.primary == "clip" and m["clip"][1].recovery.margin == cfg.recovery.margin
     assert m["combined+contour"][1].contour.method == "morph_gac"
     assert m["diffusion+dinov2"][1].features.combine == ["diffusion", "dinov2"]
+
+
+def test_comparison_on_an_own_annotated_clip(tmp_path, scene, cfg, hub):
+    """Recording -> ground truth boxes -> experiment, with a stand-in for SAM 3."""
+    import json
+
+    import cv2
+
+    from arvl.evaluation.clips import clip_sequence
+    from arvl.evaluation.report import new_run
+    from arvl.evaluation.sequences import LazySam, StoredModel, run
+    from arvl.media import MediaLibrary
+
+    media, found = MediaLibrary(tmp_path / "clips"), []
+    rec = media.record("two sides", source="phone", prompts=["cup"])
+    for i in range(32):
+        frame, dets = scene.draw(*([] if 10 <= i < 20 else [(1 if i < 10 else 5, RED, 100 if i < 10 else 180, 120, 40)]))
+        found.append(dets)
+        rec.frame(i, i / 8 * 1000, cv2.imencode(".jpg", frame[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 98])[1].tobytes())
+    clip = rec.stop()["id"]
+    h, w = scene.size
+    boxes = {str(i): {"A": [v / s for v, s in zip(found[i][0].box, (w, h, w, h))]} for i in (4, 8, 24, 28, 31)}
+    media.annotate(clip, {"objects": [{"id": "A", "label": "cup"}], "boxes": boxes, "intervals": [{"object": "A", "state": "occluded", "from": 10, "to": 19}]})
+
+    folder, manifest = new_run(tmp_path / "runs", "clips", "test", cfg.model_dump())
+    result = run([clip_sequence(media, clip)], hub, cfg, LazySam(lambda: StoredModel(found), 672), folder, manifest, tmp_path / "cache", ["sam3", "color_hist"])
+    sam, memory = result["methods"]["sam3"], result["methods"]["color_hist"]
+    assert sam["recovered"]["mean"] == 0.0 and memory["recovered"]["mean"] == 1.0
+    assert memory["idf1"] == 1.0 and memory["iou"] is None  # boxes only: no mask score is invented
+    assert json.loads((folder / "manifest.json").read_text())["status"] == "done"
+    assert (folder / "summary.csv").exists() and (folder / "recovery.csv").exists()

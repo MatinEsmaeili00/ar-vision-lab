@@ -76,10 +76,8 @@ if args.what == "reid":
     if args.apply:
         import shutil
 
-        from ..features.calibration import HERE
-
-        for f in ("calibration.json", "centers.npz"):
-            shutil.copy(folder / f, HERE / f)
+        for f in ("calibration.json", "centers.npz"):  # into the working copy, not the running snapshot
+            shutil.copy(folder / f, Path("backend/arvl/features") / f)
         print("calibration applied")
 elif args.what == "ablation":
     from .ablation import run

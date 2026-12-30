@@ -42,7 +42,7 @@ def phone(app, admin, name="iPhone"):
 
 def test_nothing_is_open_without_signing_in(app):
     with TestClient(app) as c:
-        paths = ["/api/sessions", "/api/memory", "/api/clips", "/api/system", "/api/events", "/api/memory-export"]
+        paths = ["/api/sessions", "/api/memory", "/api/clips", "/api/system", "/api/events", "/api/experiments", "/api/memory-export"]
         assert {c.get(p).status_code for p in paths} == {401}
         assert c.post("/api/pair", json={}).status_code == 401
         assert c.post("/api/login", json={"token": "wrong"}).status_code == 401
@@ -168,3 +168,10 @@ def test_upload_annotate_and_replay(app, admin, tmp_path):
     assert st["frames"] == 12 and st["dropped"] == 0
     assert admin.post("/api/clips", files={"file": ("x.mp4", b"not a video")}).status_code == 400
     assert admin.get("/api/clips/..%2F..%2Fetc/annotations").status_code == 404
+
+
+def test_no_experiment_with_mock_results(app, admin):
+    r = admin.post("/api/experiments", json={"clips": ["x"], "methods": ["sam3"]})
+    assert r.status_code == 409 and "MOCK" in r.json()["detail"]
+    assert "combined" in [m["id"] for m in admin.get("/api/experiments").json()["methods"]]
+    assert admin.get("/api/experiments/..%2F..%2Fdata").status_code == 404
