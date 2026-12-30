@@ -28,7 +28,7 @@
 | Part | Status | Check, or what is missing |
 |---|---|---|
 | SAM 3, one frame at a time, words | Tested | real photos and videos |
-| History limited, memory use constant | Tested | five minutes live, 2,098 frames, dozens of coverings: 223 to 227 ms per frame, memory constant, one identity for the cup (`tests/e2e/soak.mjs`). Not yet for hours |
+| History limited, memory use constant | Tested | five minutes live, 2,098 frames, dozens of coverings: 220 to 229 ms per frame (medians), memory constant, one identity for the cup (`tests/e2e/soak.mjs`). Not yet for hours |
 | Optical flow on skipped frames | Tested | unit tests |
 | Active contours: Kass, geodesic, morphological, Chan-Vese | Tested | unit tests and measured on DAVIS |
 | Diffusion, DINOv2, CLIP, SAM 3, color features | Tested | measured on DAVIS |
