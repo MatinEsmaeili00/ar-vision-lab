@@ -25,7 +25,7 @@ export function Memory() {
           {objects?.map((o) => (
             <li key={o.id} aria-current={open === o.id} onClick={() => setOpen(o.id)}>
               <div><strong>{o.name}</strong><span>{o.now ? STATE_TEXT[o.now.state] : 'not in a running session'}</span></div>
-              <span className="dim num">{o.n_refs} views, seen {ago(o.last_seen)}</span>
+              <span className="dim num">{o.n_refs} {o.n_refs === 1 ? 'view' : 'views'}, seen {ago(o.last_seen)}</span>
             </li>
           ))}
         </ul>

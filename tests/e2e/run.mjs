@@ -75,6 +75,50 @@ for (const p of ['memory', 'performance', 'settings', 'clips']) {
 const stats = await phone.evaluate(async () => document.querySelector('.sheet .dim')?.textContent)
 step('phone statistics', !!stats, stats ?? '')
 
+// record -> ground truth -> comparison, all through the pages
+await desk.goto(`${base}/#live`)
+await desk.getByRole('button', { name: 'Record', exact: true }).click()
+step('the phone says that it is being recorded', await phone.getByText('Recording', { exact: true }).waitFor({ timeout: 5000 }).then(() => true, () => false))
+await phone.screenshot({ path: `${out}/9-recording.png` })
+await desk.waitForTimeout(9000) // more than one round of the test clip: seen, covered, seen
+await desk.getByRole('button', { name: 'Stop recording' }).click()
+await phone.getByText('Recording', { exact: true }).waitFor({ state: 'hidden', timeout: 5000 })
+await desk.goto(`${base}/#clips`)
+const [clip] = await desk.evaluate(() => fetch('/api/clips').then((r) => r.json()))
+step('the recording is kept as frames', clip?.frames > 30, `${clip?.frames} frames`)
+await desk.getByRole('button', { name: 'Mark ground truth' }).click()
+await desk.getByRole('button', { name: 'Add', exact: true }).click()
+const area = await desk.locator('.stage').boundingBox() // only checks the drawing, the box itself is not used as truth
+await desk.mouse.move(area.x + 0.2 * area.width, area.y + 0.3 * area.height)
+await desk.mouse.down()
+await desk.mouse.move(area.x + 0.8 * area.width, area.y + 0.7 * area.height, { steps: 5 })
+await desk.mouse.up()
+await desk.getByText('Saved', { exact: true }).waitFor({ timeout: 5000 })
+step('a box can be drawn', (await desk.locator('.bbox').count()) === 1)
+await desk.screenshot({ path: `${out}/10-ground-truth.png` })
+await desk.goto(`${base}/#experiments`)
+await desk.waitForTimeout(1500)
+await desk.screenshot({ path: `${out}/11-experiments.png`, fullPage: true })
+await desk.getByRole('button', { name: 'New comparison' }).click()
+await desk.locator('.settings fieldset').first().locator('input[type=checkbox]').first().check()
+for (const box of await desk.locator('.settings fieldset').nth(1).locator('label').all()) {
+  const name = (await box.innerText()).trim()
+  await box.locator('input').setChecked(/^SAM 3$|^SAM 3 alone$|combined/i.test(name) && !/contour/i.test(name))
+}
+await desk.screenshot({ path: `${out}/12-new-comparison.png` })
+await desk.getByRole('button', { name: 'Run', exact: true }).click()
+let run = null
+for (let k = 0; k < 90 && run?.status !== 'done' && run?.status !== 'failed'; k++) {
+  await desk.waitForTimeout(1000)
+  run = await desk.evaluate(() => fetch('/api/experiments').then((r) => r.json()).then((x) => x.runs.find((r) => r.id.endsWith('clips'))))
+}
+step('a comparison on the recorded clip runs to the end', run?.status === 'done', `${run?.status} ${run?.error ?? ''}`)
+await desk.reload()
+await desk.waitForTimeout(1500)
+await desk.locator('.memory-list li').filter({ hasText: run?.title ?? '' }).first().click({ timeout: 3000 }).catch(() => {})
+await desk.waitForTimeout(800)
+await desk.screenshot({ path: `${out}/13-comparison.png`, fullPage: true })
+
 // the phone loses the network for a moment
 await phoneCtx.setOffline(true)
 await phone.waitForTimeout(300)

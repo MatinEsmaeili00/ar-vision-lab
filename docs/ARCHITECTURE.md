@@ -80,11 +80,17 @@ stateDiagram-v2
 ## Object memory
 
 SQLite with one file for everything. Per object: name, kind, times, up to 12 views (small picture,
-mask, quality) and one vector per view and feature. Each vector has a version made from the model,
+mask, quality) and, per view and feature, 64 cells of the object. Two views are compared cell by cell:
+every cell looks for its best partner, and the similarity is the mean. Each set of cells has a version made from the model,
 its revision and all settings that change the numbers; only equal versions are compared. When there
 are too many views, the most redundant one goes.
 
-Export and import (dashboard) use a zip file with JSON, pictures and vectors.
+Similarities of different features are not comparable, so each one is turned into standard deviations
+from its own border between "same" and "other object". Border and spread are measured on the DAVIS
+training videos and stored in `features/calibration.json`. By default color, CLIP and DINOv2 are
+averaged on that scale. After a change of a model or a readout, run `scripts/evaluate.sh reid --apply`.
+
+Export and import (dashboard) use a zip file with JSON, pictures and features.
 
 ## Processes
 

@@ -23,7 +23,8 @@ RUN pip install --no-cache-dir torch==2.14.0 torchvision==0.29.0 \
       --index-url https://download.pytorch.org/whl/cu130
 COPY backend/requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
-ENV PYTHONPATH=/app/backend PYTHONUNBUFFERED=1 MPLBACKEND=Agg HF_HOME=/models/huggingface
+# One math thread per object: many small matrices get slower, not faster, with 20 threads (Kass: 277 ms -> 43 ms).
+ENV PYTHONPATH=/app/backend PYTHONUNBUFFERED=1 MPLBACKEND=Agg HF_HOME=/models/huggingface OPENBLAS_NUM_THREADS=1
 
 FROM base AS runtime
 COPY backend/ ./backend/

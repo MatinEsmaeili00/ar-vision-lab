@@ -33,7 +33,7 @@ None of these are in the repository. `scripts/setup.sh` puts them into `models/`
 | SAM3_Tracking_Zoo | its notice says the licence file is missing | read only. Nothing copied |
 | [active-contour-snakes-claude2](https://github.com/MatinEsmaeili00/active-contour-snakes-claude2) | own, MIT | starting point for `contours/refine.py`, extended with a movement limit and neighbour protection |
 | [sam3-unity](https://github.com/MatinEsmaeili00/sam3-unity), [sam3-claude](https://github.com/MatinEsmaeili00/sam3-claude), [temporal-tracking-claude](https://github.com/MatinEsmaeili00/temporal-tracking-claude) | own | experience with the CUDA 13 build and the network design. Not changed |
-| PyTorch, OpenCV, scikit-image, SciPy, NumPy, Faiss, FastAPI, Uvicorn, Pydantic | BSD, Apache 2.0, MIT | backend |
+| PyTorch, OpenCV, scikit-image, SciPy, NumPy, Matplotlib, FastAPI, Uvicorn, Pydantic | BSD, Apache 2.0, MIT | backend |
 | React, Vite, TypeScript, Vitest, qrcode | MIT, Apache 2.0 | web pages |
 | Playwright | Apache 2.0 | browser test |
 

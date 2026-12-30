@@ -46,6 +46,7 @@ function Annotate({ clip, onClose }: { clip: Clip; onClose: () => void }) {
   const [label, setLabel] = useState(clip.prompts?.[0] ?? '')
   const [saved, setSaved] = useState('')
   const img = useRef<HTMLDivElement>(null)
+  const start = useRef<[number, number] | null>(null)
   useEffect(() => { api(`/clips/${clip.id}/annotations`).then((n) => { setNotes(n); setWho(n.objects[0]?.id ?? '') }) }, [clip.id])
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -75,7 +76,6 @@ function Annotate({ clip, onClose }: { clip: Clip; onClose: () => void }) {
     setFrom(null)
   }
   const at = (e: React.PointerEvent): [number, number] => { const b = img.current!.getBoundingClientRect(); return [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height] }
-  const start = useRef<[number, number] | null>(null)
   const boxes = notes.boxes[i] ?? {}
 
   return (

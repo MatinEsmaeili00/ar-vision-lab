@@ -121,7 +121,7 @@ th, td { padding: 7px 14px 7px 0; border-bottom: 1px solid var(--line); white-sp
 .axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--soft); margin-top: 6px; }
 .stack { display: flex; gap: 2px; height: 20px; } .stack i { border-radius: 3px; min-width: 2px; }
 .key { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 13.5px; }
-.settings { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; align-items: start; }
+.settings { columns: 300px 3; column-gap: 14px; } .settings > * { break-inside: avoid; margin-bottom: 14px; }
 
 @media (max-width: 1000px) {
   .shell { grid-template-columns: minmax(0, 1fr); } .shell > aside { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; border: 0; border-bottom: 1px solid var(--line); }

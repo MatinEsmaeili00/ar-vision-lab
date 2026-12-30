@@ -3,7 +3,7 @@
  "kind": "sequences",
  "title": "Identity after an occlusion: full pipeline",
  "created": 1798610318.7950323,
- "status": "running",
+ "status": "done",
  "config": {
   "prompts": [],
   "detect_threshold": 0.5,
@@ -140,5 +140,6 @@
  "seeds": {
   "card": 7,
   "bootstrap": 0
- }
+ },
+ "seconds": 1385.2
 }
