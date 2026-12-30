@@ -1,0 +1,92 @@
+{
+ "sam3_ms_median": 184.0,
+ "sequences": 100,
+ "methods": {
+  "combined": {
+   "title": "+ combined memory (color, DINOv2, CLIP)",
+   "recovered": {
+    "mean": 0.871,
+    "ci95": [
+     0.7899,
+     0.945
+    ],
+    "n": 124
+   },
+   "wrong_identity": {
+    "mean": 0.0242,
+    "ci95": [
+     0.0,
+     0.0515
+    ],
+    "n": 124
+   },
+   "undecided": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n": 124
+   },
+   "new_identity": {
+    "mean": 0.1048,
+    "ci95": [
+     0.041,
+     0.1778
+    ],
+    "n": 124
+   },
+   "false_recovery_of_new_objects": {
+    "mean": 0.386,
+    "ci95": [
+     0.2623,
+     0.551
+    ],
+    "n": 57
+   },
+   "recovered_late": null,
+   "wrong_identity_late": null,
+   "undecided_late": null,
+   "false_recovery_late": null,
+   "recovery_delay_s": 0.0,
+   "idf1": 0.8718,
+   "id_switches": 27,
+   "frames_with_identity": 0.8133,
+   "iou": {
+    "mean": 0.8898,
+    "ci95": [
+     0.8761,
+     0.9021
+    ],
+    "n": 5210
+   },
+   "dice": {
+    "mean": 0.939,
+    "ci95": [
+     0.9309,
+     0.9463
+    ],
+    "n": 5210
+   },
+   "boundary_f": {
+    "mean": 0.9486,
+    "ci95": [
+     0.9364,
+     0.9585
+    ],
+    "n": 5210
+   },
+   "jitter": {
+    "mean": 0.0012,
+    "ci95": [
+     -0.0026,
+     0.0051
+    ],
+    "n": 4776
+   },
+   "ms_identity_median": 0.3,
+   "ms_contour_median": 0.0,
+   "ms_features_when_used": 31.9
+  }
+ }
+}

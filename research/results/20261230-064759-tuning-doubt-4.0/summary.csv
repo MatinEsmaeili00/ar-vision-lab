@@ -1,0 +1,2 @@
+method,recovered,wrong_identity,undecided,new_identity,false_recovery_of_new_objects,recovered_late,wrong_identity_late,undecided_late,false_recovery_late,recovery_delay_s,idf1,id_switches,frames_with_identity,iou,dice,boundary_f,jitter,ms_identity_median,ms_contour_median,ms_features_when_used
+combined,0.871,0.0242,0.0,0.1048,0.386,,,,,0.0,0.8718,27,0.8133,0.8898,0.939,0.9486,0.0012,0.3,0.0,31.8

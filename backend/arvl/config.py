@@ -105,8 +105,9 @@ class RecoveryConfig(BaseModel):
     threshold: float = Field(0.5, ge=0.01, le=0.99)
     margin: float = Field(0.3, ge=0, le=3)  # lead over the second best, in standard deviations
     # How far below the border a track that SAM 3 kept by itself must fall before it is rejected.
-    # SAM 3 is usually right, so this takes more evidence than "not a match".
-    doubt: float = Field(1.0, ge=0, le=10)
+    # SAM 3 is usually right, so this takes more evidence than "not a match". 0.5 gave the best
+    # average of "identity kept" and "new object not taken for an old one" on DAVIS train.
+    doubt: float = Field(0.5, ge=0, le=10)
     votes: int = Field(3, ge=1, le=15)
     vote_window: int = Field(5, ge=1, le=30)
     spatial_weight: float = Field(0.3, ge=0, le=3)  # bonus near the expected place, same unit
