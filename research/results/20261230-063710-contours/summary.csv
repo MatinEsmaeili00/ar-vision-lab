@@ -1,0 +1,6 @@
+method,recovered,wrong_identity,undecided,new_identity,false_recovery_of_new_objects,recovered_late,wrong_identity_late,undecided_late,false_recovery_late,recovery_delay_s,idf1,id_switches,frames_with_identity,iou,dice,boundary_f,jitter,ms_identity_median,ms_contour_median,ms_features_when_used
+sam3,0.8727,0.0364,0.0,0.0909,0.3913,,,,,0.0,0.9319,11,0.9324,0.891,0.9395,0.9372,-0.0055,0.0,0.0,
+sam3+kass,0.8727,0.0364,0.0,0.0909,0.3913,,,,,0.0,0.9319,11,0.9324,0.8679,0.9262,0.928,-0.0087,0.0,6.8,
+sam3+gac,0.8727,0.0364,0.0,0.0909,0.3913,,,,,0.0,0.9319,11,0.9324,0.8915,0.9398,0.9367,-0.005,0.0,7.0,
+sam3+morph_gac,0.8727,0.0364,0.0,0.0909,0.3913,,,,,0.0,0.9319,11,0.9324,0.885,0.9361,0.9369,0.0002,0.0,8.1,
+sam3+chan_vese,0.8727,0.0364,0.0,0.0909,0.3913,,,,,0.0,0.9319,11,0.9324,0.8624,0.9233,0.9352,0.0004,0.0,7.0,

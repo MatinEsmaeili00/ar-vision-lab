@@ -9,7 +9,7 @@
 | Part | Status | Check, or what is missing |
 |---|---|---|
 | Pairing by QR or code, one-time, 5 minutes | Tested | API tests, browser test |
-| Camera page, words, outlines, names, states | Tested | browser test: phone-sized Chromium, fake camera, real SAM 3 |
+| Camera page, words, outlines, names, states | Tested | browser tests: Chromium with real SAM 3, and Safari's engine (WebKit) with the mock server |
 | **The same on a real iPhone 18 in Safari** | **Built** | needs the https address, see [DEPLOYMENT](docs/DEPLOYMENT.md) |
 | Outline follows the object between results | Tested | unit tests, browser test pictures |
 | Reconnect, screen stays on, camera back after lock | Built | needs the real phone |
@@ -19,8 +19,8 @@
 | Webcam of the Mac as camera | Built | same sender as the phone; not tried with a real webcam |
 | Upload of images and videos, replay | Tested | API tests |
 | Object memory page | Tested | browser test, API tests |
-| Marking ground truth | Built | API tests; the page itself is only checked by eye |
-| Experiments page | Tested | shows the results in this repository |
+| Recording, marking ground truth, comparing methods on the clip | Tested | browser test, from the Record button to the finished comparison |
+| Experiments page | Tested | browser test; shows the results in this repository |
 | Performance page | Tested | browser test |
 
 ## Vision
@@ -43,7 +43,7 @@
 |---|---|---|
 | Metrics | Tested | unit tests with answers worked out by hand |
 | Feature benchmark, ablation, pipeline benchmark | Tested | results in `research/results/` |
-| Comparison on own clips | Built | runs; no clips from the phone exist yet |
+| Comparison on own clips | Tested | browser test and unit test; no clips from a real phone exist yet |
 
 ## Planned
 
@@ -55,6 +55,6 @@ identity back to SAM 3's own memory. See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.
 | Part | Status |
 |---|---|
 | Access token, signed cookies, roles, rate limits, origin check | Tested (API tests) |
-| No recording without a button, indicator on the phone | Tested (API tests); indicator built |
+| No recording without a button, indicator on the phone | Tested (API tests, browser test) |
 | Listens on this machine only | Tested (`docker compose` binds 127.0.0.1) |
 | Independent security review | Not done. Do not put it on the open internet without Cloudflare Access or similar |

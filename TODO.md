@@ -24,17 +24,25 @@ Legend: `[x]` done and checked on the DGX Spark · `[~]` in progress · `[ ]` no
 ## Phase 2 - Persistent identity (the research question)
 - [x] Feature extractors: diffusion, DINOv2, CLIP, SAM 3, color histogram
 - [x] Object memory: short-term, long-term, contextual (SQLite + vectors)
-- [x] Object state machine and identity recovery (unit tested, not yet measured on video)
+- [x] Object state machine and identity recovery
 - [x] Memory page
-- [~] First measured comparison of the extractors
+- [x] Compare objects part by part; one calibrated scale for all features
+- [x] Benchmark 1: which feature recognises an object again
+- [~] Benchmark 2: the whole pipeline around an occlusion, also 10 minutes later with a restarted tracker
 
 ## Phase 3 - Refinement and evaluation
 - [x] Active contours: Kass, GAC, morphological GAC, Chan-Vese
 - [x] Temporal: optical flow, Kalman, mask propagation
 - [x] Recording, annotation, replay
-- [~] Experiment runner, metrics, CSV/JSON export, graphs
+- [x] Experiment runner, metrics, CSV/JSON export, results page
+- [x] Contour settings measured: none improves SAM 3 on DAVIS
+- [x] Browser test from recording to finished comparison; phone page in Safari's engine
+- [x] Tests run on GitHub with every push
+- [ ] Record and annotate real clips with the phone: hands, shelves, two identical mugs
 
 ## Phase 4 - Later
+- [ ] Give a recovered identity back to SAM 3's own memory
+- [ ] Train a small projection on top of diffusion features ([diff-feats-pose](https://arxiv.org/abs/2403.18791) does this; untrained features are the weakest here)
 - [ ] Amodal completion
 - [ ] OCR + small product database
 - [ ] Native iPhone app (ARKit, LiDAR depth) for real depth ordering

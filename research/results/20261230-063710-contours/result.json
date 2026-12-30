@@ -1,0 +1,436 @@
+{
+ "sam3_ms_median": 190.5,
+ "sequences": 50,
+ "methods": {
+  "sam3": {
+   "title": "SAM 3 alone",
+   "recovered": {
+    "mean": 0.8727,
+    "ci95": [
+     0.7627,
+     0.9768
+    ],
+    "n": 55
+   },
+   "wrong_identity": {
+    "mean": 0.0364,
+    "ci95": [
+     0.0,
+     0.0909
+    ],
+    "n": 55
+   },
+   "undecided": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n": 55
+   },
+   "new_identity": {
+    "mean": 0.0909,
+    "ci95": [
+     0.0196,
+     0.1642
+    ],
+    "n": 55
+   },
+   "false_recovery_of_new_objects": {
+    "mean": 0.3913,
+    "ci95": [
+     0.2,
+     0.6
+    ],
+    "n": 23
+   },
+   "recovered_late": null,
+   "wrong_identity_late": null,
+   "undecided_late": null,
+   "false_recovery_late": null,
+   "recovery_delay_s": 0.0,
+   "idf1": 0.9319,
+   "id_switches": 11,
+   "frames_with_identity": 0.9324,
+   "iou": {
+    "mean": 0.891,
+    "ci95": [
+     0.8677,
+     0.9102
+    ],
+    "n": 2271
+   },
+   "dice": {
+    "mean": 0.9395,
+    "ci95": [
+     0.925,
+     0.9512
+    ],
+    "n": 2271
+   },
+   "boundary_f": {
+    "mean": 0.9372,
+    "ci95": [
+     0.9173,
+     0.9543
+    ],
+    "n": 2271
+   },
+   "jitter": {
+    "mean": -0.0055,
+    "ci95": [
+     -0.0123,
+     0.0003
+    ],
+    "n": 2095
+   },
+   "ms_identity_median": 0.0,
+   "ms_contour_median": 0.0,
+   "ms_features_when_used": null
+  },
+  "sam3+kass": {
+   "title": "SAM 3 + Kass",
+   "recovered": {
+    "mean": 0.8727,
+    "ci95": [
+     0.7627,
+     0.9768
+    ],
+    "n": 55
+   },
+   "wrong_identity": {
+    "mean": 0.0364,
+    "ci95": [
+     0.0,
+     0.0909
+    ],
+    "n": 55
+   },
+   "undecided": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n": 55
+   },
+   "new_identity": {
+    "mean": 0.0909,
+    "ci95": [
+     0.0196,
+     0.1642
+    ],
+    "n": 55
+   },
+   "false_recovery_of_new_objects": {
+    "mean": 0.3913,
+    "ci95": [
+     0.2,
+     0.6
+    ],
+    "n": 23
+   },
+   "recovered_late": null,
+   "wrong_identity_late": null,
+   "undecided_late": null,
+   "false_recovery_late": null,
+   "recovery_delay_s": 0.0,
+   "idf1": 0.9319,
+   "id_switches": 11,
+   "frames_with_identity": 0.9324,
+   "iou": {
+    "mean": 0.8679,
+    "ci95": [
+     0.844,
+     0.8884
+    ],
+    "n": 2271
+   },
+   "dice": {
+    "mean": 0.9262,
+    "ci95": [
+     0.9112,
+     0.9387
+    ],
+    "n": 2271
+   },
+   "boundary_f": {
+    "mean": 0.928,
+    "ci95": [
+     0.9067,
+     0.9464
+    ],
+    "n": 2271
+   },
+   "jitter": {
+    "mean": -0.0087,
+    "ci95": [
+     -0.016,
+     -0.0023
+    ],
+    "n": 2095
+   },
+   "ms_identity_median": 0.0,
+   "ms_contour_median": 6.8,
+   "ms_features_when_used": null
+  },
+  "sam3+gac": {
+   "title": "SAM 3 + geodesic",
+   "recovered": {
+    "mean": 0.8727,
+    "ci95": [
+     0.7627,
+     0.9768
+    ],
+    "n": 55
+   },
+   "wrong_identity": {
+    "mean": 0.0364,
+    "ci95": [
+     0.0,
+     0.0909
+    ],
+    "n": 55
+   },
+   "undecided": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n": 55
+   },
+   "new_identity": {
+    "mean": 0.0909,
+    "ci95": [
+     0.0196,
+     0.1642
+    ],
+    "n": 55
+   },
+   "false_recovery_of_new_objects": {
+    "mean": 0.3913,
+    "ci95": [
+     0.2,
+     0.6
+    ],
+    "n": 23
+   },
+   "recovered_late": null,
+   "wrong_identity_late": null,
+   "undecided_late": null,
+   "false_recovery_late": null,
+   "recovery_delay_s": 0.0,
+   "idf1": 0.9319,
+   "id_switches": 11,
+   "frames_with_identity": 0.9324,
+   "iou": {
+    "mean": 0.8915,
+    "ci95": [
+     0.8679,
+     0.9109
+    ],
+    "n": 2271
+   },
+   "dice": {
+    "mean": 0.9398,
+    "ci95": [
+     0.9252,
+     0.9516
+    ],
+    "n": 2271
+   },
+   "boundary_f": {
+    "mean": 0.9367,
+    "ci95": [
+     0.9168,
+     0.9538
+    ],
+    "n": 2271
+   },
+   "jitter": {
+    "mean": -0.005,
+    "ci95": [
+     -0.0117,
+     0.0006
+    ],
+    "n": 2095
+   },
+   "ms_identity_median": 0.0,
+   "ms_contour_median": 7.0,
+   "ms_features_when_used": null
+  },
+  "sam3+morph_gac": {
+   "title": "SAM 3 + morphological geodesic",
+   "recovered": {
+    "mean": 0.8727,
+    "ci95": [
+     0.7627,
+     0.9768
+    ],
+    "n": 55
+   },
+   "wrong_identity": {
+    "mean": 0.0364,
+    "ci95": [
+     0.0,
+     0.0909
+    ],
+    "n": 55
+   },
+   "undecided": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n": 55
+   },
+   "new_identity": {
+    "mean": 0.0909,
+    "ci95": [
+     0.0196,
+     0.1642
+    ],
+    "n": 55
+   },
+   "false_recovery_of_new_objects": {
+    "mean": 0.3913,
+    "ci95": [
+     0.2,
+     0.6
+    ],
+    "n": 23
+   },
+   "recovered_late": null,
+   "wrong_identity_late": null,
+   "undecided_late": null,
+   "false_recovery_late": null,
+   "recovery_delay_s": 0.0,
+   "idf1": 0.9319,
+   "id_switches": 11,
+   "frames_with_identity": 0.9324,
+   "iou": {
+    "mean": 0.885,
+    "ci95": [
+     0.8617,
+     0.9044
+    ],
+    "n": 2271
+   },
+   "dice": {
+    "mean": 0.9361,
+    "ci95": [
+     0.9216,
+     0.948
+    ],
+    "n": 2271
+   },
+   "boundary_f": {
+    "mean": 0.9369,
+    "ci95": [
+     0.9176,
+     0.9537
+    ],
+    "n": 2271
+   },
+   "jitter": {
+    "mean": 0.0002,
+    "ci95": [
+     -0.0063,
+     0.0056
+    ],
+    "n": 2095
+   },
+   "ms_identity_median": 0.0,
+   "ms_contour_median": 8.1,
+   "ms_features_when_used": null
+  },
+  "sam3+chan_vese": {
+   "title": "SAM 3 + Chan-Vese",
+   "recovered": {
+    "mean": 0.8727,
+    "ci95": [
+     0.7627,
+     0.9768
+    ],
+    "n": 55
+   },
+   "wrong_identity": {
+    "mean": 0.0364,
+    "ci95": [
+     0.0,
+     0.0909
+    ],
+    "n": 55
+   },
+   "undecided": {
+    "mean": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "n": 55
+   },
+   "new_identity": {
+    "mean": 0.0909,
+    "ci95": [
+     0.0196,
+     0.1642
+    ],
+    "n": 55
+   },
+   "false_recovery_of_new_objects": {
+    "mean": 0.3913,
+    "ci95": [
+     0.2,
+     0.6
+    ],
+    "n": 23
+   },
+   "recovered_late": null,
+   "wrong_identity_late": null,
+   "undecided_late": null,
+   "false_recovery_late": null,
+   "recovery_delay_s": 0.0,
+   "idf1": 0.9319,
+   "id_switches": 11,
+   "frames_with_identity": 0.9324,
+   "iou": {
+    "mean": 0.8624,
+    "ci95": [
+     0.8396,
+     0.8822
+    ],
+    "n": 2271
+   },
+   "dice": {
+    "mean": 0.9233,
+    "ci95": [
+     0.9091,
+     0.9355
+    ],
+    "n": 2271
+   },
+   "boundary_f": {
+    "mean": 0.9352,
+    "ci95": [
+     0.9157,
+     0.9522
+    ],
+    "n": 2271
+   },
+   "jitter": {
+    "mean": 0.0004,
+    "ci95": [
+     -0.0066,
+     0.0066
+    ],
+    "n": 2095
+   },
+   "ms_identity_median": 0.0,
+   "ms_contour_median": 7.0,
+   "ms_features_when_used": null
+  }
+ }
+}
