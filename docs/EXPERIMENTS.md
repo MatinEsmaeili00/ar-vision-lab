@@ -107,12 +107,58 @@ TODO-2
 ![Identity after an occlusion, by method](media/pipeline.svg)
 
 <!-- table: pipeline -->
+| Method | Kept | Wrong identity | New identity | Undecided | New taken for old | Kept, 10 min + restart | New taken for old, 10 min | Frames named | IDF1 | ID switches |
+|---|---|---|---|---|---|---|---|---|---|---|
+| SAM 3 | 0.87 (0.76–0.98) | 0.04 | 0.09 | 0.00 | 0.39 (0.20–0.60) | by definition 0 | by definition 0 | 0.93 | 0.93 | 11 |
+| Color | 0.78 (0.66–0.92) | 0.04 | 0.18 | 0.00 | 0.13 (0.00–0.26) | 0.49 (0.33–0.68) | 0 of 23 | 0.83 | 0.87 | 18 |
+| CLIP | 0.76 (0.66–0.88) | 0.04 | 0.20 | 0.00 | 0.13 (0.00–0.25) | 0.49 (0.36–0.64) | 0 of 23 | 0.82 | 0.85 | 19 |
+| DINOv2 | 0.75 (0.62–0.87) | 0.02 | 0.24 | 0.00 | 0.13 (0.00–0.25) | 0.44 (0.32–0.58) | 0 of 23 | 0.82 | 0.83 | 21 |
+| Diffusion | 0.60 (0.44–0.75) | 0.02 | 0.38 | 0.00 | 0.17 (0.05–0.32) | 0.38 (0.27–0.51) | 0.09 (0.00–0.23) | 0.81 | 0.77 | 29 |
+| Diffusion + DINOv2 | 0.71 (0.56–0.85) | 0.02 | 0.25 | 0.02 | 0.17 (0.05–0.32) | 0.51 (0.38–0.64) | 0.09 (0.00–0.23) | 0.82 | 0.83 | 21 |
+| Color + CLIP + DINOv2 | 0.82 (0.71–0.93) | 0.04 | 0.15 | 0.00 | 0.13 (0.00–0.26) | 0.65 (0.53–0.78) | 0 of 23 | 0.83 | 0.87 | 16 |
+
+Run: [`20261230-065453-sequences`](../research/results/20261230-065453-sequences/)
 <!-- end -->
 
 <!-- table: paired -->
+| Difference | Kept, 3 s | New taken for old, 3 s | Kept, 10 min + restart | New taken for old, 10 min |
+|---|---|---|---|---|
+| Color + CLIP + DINOv2 minus SAM 3 | -0.05 (-0.12 to +0.00) | -0.26 (-0.48 to -0.09) | +0.65 (+0.53 to +0.78) | +0.00 (+0.00 to +0.00) |
+| Color + CLIP + DINOv2 minus Diffusion | +0.22 (+0.08 to +0.38) | -0.04 (-0.20 to +0.10) | +0.27 (+0.16 to +0.39) | -0.09 (-0.23 to +0.00) |
+| Color + CLIP + DINOv2 minus CLIP | +0.05 (+0.00 to +0.11) | +0.00 (-0.12 to +0.14) | +0.16 (+0.08 to +0.26) | +0.00 (+0.00 to +0.00) |
+| Color + CLIP + DINOv2 minus Color | +0.04 (-0.06 to +0.11) | +0.00 (+0.00 to +0.00) | +0.16 (-0.02 to +0.32) | +0.00 (+0.00 to +0.00) |
+| Diffusion + DINOv2 minus DINOv2 | -0.04 (-0.11 to +0.04) | +0.04 (+0.00 to +0.15) | +0.07 (-0.04 to +0.18) | +0.09 (+0.00 to +0.23) |
+| Diffusion minus DINOv2 | -0.15 (-0.27 to -0.04) | +0.04 (+0.00 to +0.15) | -0.05 (-0.18 to +0.06) | +0.09 (+0.00 to +0.23) |
+
+Run: [`20261230-065453-sequences`](../research/results/20261230-065453-sequences/)
 <!-- end -->
 
-TODO-3
+The first table row is SAM 3 alone. In the second table a difference is only clear when its interval
+does not contain 0.
+
+**Short gap, same session.** The tracker of SAM 3 is strong: it keeps 87 % of the identities by
+itself. Memory does not improve that number. It costs a few correct tracks (82 % with the combined
+memory; the difference is within the uncertainty). What memory repairs is the opposite mistake: after
+the scene changed behind the cover, SAM 3 continued an old track on a *new* object in 39 % of the
+cases, with memory in 13 %.
+
+**Ten minutes later, new session.** Here only memory can help. The combined memory recognises 65 % of
+the objects, and gave none of 23 new objects an old identity. (0 of 23 still allows a true rate of up
+to about 13 %.) Single features recognise 38 to 49 %.
+
+**Diffusion.** As the only feature it is the weakest memory after a short gap, clearly behind DINOv2,
+and it needs about 15 times as long. Added to DINOv2 it recognises more objects later (51 % instead of
+44 %), which fits "A Tale of Two Features", but it also takes 2 of 23 new objects for old ones, and
+neither difference is certain with this amount of data.
+
+**IDF1** is lower with memory, for two reasons. Memory rejects a few tracks that were right (16 ID
+switches instead of 11). And IDF1 counts frames in which the app still says "new" as wrong, while
+memory names an object only after several agreeing frames: 83 % of the frames have a name, with SAM 3
+alone 93 %.
+
+**One thing to know about these numbers.** An earlier version of this benchmark, with trust = 1.0, had
+been looked at on the validation videos before the trust value was tuned on the training videos. The
+tuning did not use the validation videos, but the wish to tune came from them.
 
 ### 4. Trust in the tracker
 

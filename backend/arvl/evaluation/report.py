@@ -20,7 +20,10 @@ def new_run(root: Path, name: str, title: str, config: dict, **extra) -> tuple[P
 
 
 def save(path: Path, data) -> None:
-    path.write_text(json.dumps(data, indent=1, default=str))
+    """All or nothing, because the dashboard reads these files while a run writes them."""
+    part = path.with_suffix(".part")
+    part.write_text(json.dumps(data, indent=1, default=str))
+    part.replace(path)
 
 
 def finish(folder: Path, manifest: dict, result: dict, tables: dict[str, list[dict]]) -> None:

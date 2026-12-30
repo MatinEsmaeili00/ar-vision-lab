@@ -186,5 +186,6 @@ def test_experiment_names_with_a_dot_and_interrupted_runs(app, admin, tmp_path):
         (tmp_path / "experiments" / name / "manifest.json").write_text(json.dumps({"id": name, "created": 1, "status": "running", "title": "t"}))
         assert admin.get(f"/api/experiments/{name}").status_code == 200
         assert admin.get(f"/api/experiments/{name}/manifest.json").status_code == 200
+    create_app(Settings(data_dir=tmp_path, segmenter="mock", access_token="test-token", _env_file=None))  # the server starts again
     runs = {r["id"]: r["status"] for r in admin.get("/api/experiments").json()["runs"]}
     assert runs["20260101-000001-clips"] == "stopped"

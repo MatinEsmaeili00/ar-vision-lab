@@ -32,6 +32,8 @@ OUT, tables = Path("docs/media"), {}
 
 def newest(kind: str) -> dict | None:
     for folder in sorted(Path("research/results").glob(f"*-{kind}"), reverse=True):
+        if not (folder / "manifest.json").exists():
+            continue
         manifest = json.loads((folder / "manifest.json").read_text())
         if manifest["status"] == "done":
             return json.loads((folder / "result.json").read_text()) | {"folder": folder.name}
@@ -51,7 +53,7 @@ def panels(names, columns, value, title, note, file, label=lambda n: NAMES.get(n
             if v is None:
                 continue
             ax.plot(v["ci95"], [y, y], color=paint(n), lw=2, solid_capstyle="round", alpha=0.45)
-            ax.plot(v["mean"], y, "o", ms=8, color=paint(n), mec="white", mew=1.5)
+            ax.plot(v["mean"], y, "o", ms=8, color=paint(n), mec="white", mew=1.5, clip_on=False, zorder=5)
             ax.text(1.03, y, f"{v['mean']:.2f}", transform=ax.get_yaxis_transform(), va="center", fontsize=9, color=INK)
         ax.set_title(head, fontsize=10, loc="left", color=INK)
         ax.set_xlim(0, 1), ax.set_xticks([0, 0.5, 1]), ax.set_yticks(range(len(names)), [label(n) for n in names])
@@ -70,7 +72,11 @@ def table(key, folder, head, rows):
 
 
 def cell(v, digits=2):
-    return "–" if v is None else f"{v['mean']:.{digits}f} ({v['ci95'][0]:.{digits}f}–{v['ci95'][1]:.{digits}f})"
+    if v is None:
+        return "–"
+    if v["ci95"][0] == v["ci95"][1]:  # nothing varies between the videos, so there is no honest interval
+        return f"{round(v['mean'] * v['n'])} of {v['n']}"
+    return f"{v['mean']:.{digits}f} ({v['ci95'][0]:.{digits}f}–{v['ci95'][1]:.{digits}f})"
 
 
 def paired(folder: str, a: str, b: str, kind: str, good: str) -> str:
@@ -83,7 +89,7 @@ def paired(folder: str, a: str, b: str, kind: str, good: str) -> str:
     for (g, *_), v in rows.items():
         groups[g].append(v[a] - v[b])
     mean, lo, hi = bootstrap(groups)
-    return f"{mean:+.2f} ({lo:+.2f} to {hi:+.2f})"
+    return "the same" if lo == hi == 0 else f"{mean:+.2f} ({lo:+.2f} to {hi:+.2f})"
 
 
 OUT.mkdir(parents=True, exist_ok=True)
@@ -105,11 +111,11 @@ if r := newest("sequences"):
     m = r["methods"]
     shown = [n for n in m if "contour" not in n]  # contours change the masks, not the identity
     panels(shown, [("Kept after 3 s\n(more is better)", "recovered"), ("New taken for old, 3 s\n(less is better)", "false_recovery_of_new_objects"),
-                   ("Kept, 10 min + restart\n(more is better)", "recovered_late"), ("New taken for old, 10 min\n(less is better)", "false_recovery_late")], lambda n, k: m[n][k],
+                   ("Kept, 10 min + restart\n(more is better)", "recovered_late"), ("New taken for old, 10 min\n(less is better)", "false_recovery_late")], lambda n, k: None if n == "sam3" and k.endswith("late") else m[n][k],
            "Identity after an occlusion", "DAVIS 2017 validation videos with an inserted cover. Lines: 95 % interval over videos.", "pipeline.svg")
     table("pipeline", r["folder"], ["Method", "Kept", "Wrong identity", "New identity", "Undecided", "New taken for old", "Kept, 10 min + restart", "New taken for old, 10 min", "Frames named", "IDF1", "ID switches"],
           [[NAMES.get(n, n), cell(v["recovered"]), *(f"{v[k]['mean']:.2f}" for k in ("wrong_identity", "new_identity", "undecided")), cell(v["false_recovery_of_new_objects"]),
-            cell(v["recovered_late"]), cell(v["false_recovery_late"]), f"{v['frames_with_identity']:.2f}", f"{v['idf1']:.2f}", v["id_switches"]] for n, v in m.items() if "contour" not in n])
+            *(["by definition 0"] * 2 if n == "sam3" else [cell(v["recovered_late"]), cell(v["false_recovery_late"])]), f"{v['frames_with_identity']:.2f}", f"{v['idf1']:.2f}", v["id_switches"]] for n, v in m.items() if "contour" not in n])
     f = r["folder"]
     table("paired", f, ["Difference", "Kept, 3 s", "New taken for old, 3 s", "Kept, 10 min + restart", "New taken for old, 10 min"],
           [[f"{NAMES[a]} minus {NAMES[b]}", *(paired(f, a, b, *q) for q in (("return", "recovered"), ("replaced", "false_recovery"), ("return-late", "recovered"), ("replaced-late", "false_recovery")))]

@@ -62,8 +62,6 @@ class ExperimentRunner:
         for root in self.roots:
             for f in root.glob("*/manifest.json"):
                 m = json.loads(f.read_text())
-                if m.get("status") == "running" and root == self.out and (self.now or {}).get("id") != m["id"]:
-                    m["status"] = "stopped"  # the server was restarted while it ran
                 out.append({k: m.get(k) for k in ("id", "kind", "title", "created", "status", "dataset", "seconds", "error")})
         return sorted(out, key=lambda m: -(m["created"] or 0))
 
