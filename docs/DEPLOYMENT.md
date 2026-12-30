@@ -9,7 +9,7 @@ granted by Meta on [Hugging Face](https://huggingface.co/facebook/sam3). If `sam
 ```bash
 git clone https://github.com/MatinEsmaeili00/ar-vision-lab && cd ar-vision-lab
 cp .env.example .env             # optional, the defaults work
-scripts/setup.sh                 # builds the image, converts SAM 3, downloads the other models (7 GB)
+scripts/setup.sh                 # builds the image, converts SAM 3, downloads the other models (7 GB, 10 GB on disk)
 scripts/lab.sh start
 scripts/lab.sh token             # the password for the dashboard
 ```

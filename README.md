@@ -98,6 +98,8 @@ More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 scripts/lab.sh test                    # backend
 cd frontend && npx vitest run          # web pages
 tests/e2e/run.sh                       # real browser, fake camera, real SAM 3
+SEGMENTER=mock SCRIPT=webkit.mjs tests/e2e/run.sh    # Safari's engine, no GPU
+SCRIPT=soak.mjs tests/e2e/run.sh       # five minutes: speed and memory stay the same?
 ```
 
 ## Folders

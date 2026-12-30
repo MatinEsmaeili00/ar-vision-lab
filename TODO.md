@@ -38,6 +38,7 @@ Legend: `[x]` done and checked on the DGX Spark · `[~]` in progress · `[ ]` no
 - [x] Contour settings measured: none improves SAM 3 on DAVIS
 - [x] Browser test from recording to finished comparison; phone page in Safari's engine
 - [x] Tests run on GitHub with every push
+- [x] Long session: five minutes, constant speed and memory
 - [ ] Record and annotate real clips with the phone: hands, shelves, two identical mugs
 
 ## Phase 4 - Later

@@ -80,7 +80,9 @@ completely covered) and *after* (up to 14 frames), at 8 frames per second.
 Both kinds exist a second time as **10 minutes later**: the same pictures, but ten minutes pass in
 the gap and the tracker has restarted, so every track number is new. This is what happens when you
 come back to an object, or open a new session. Only the long-term memory can know the object then. A
-tracker alone keeps nothing here by definition; the row is shown as a reminder, not as a result.
+tracker alone keeps nothing here by definition; the row is shown as a reminder, not as a result. Only
+the time and the track numbers change: the masks are those of the run without a restart, so a real
+restart could find a few objects less.
 
 SAM 3 runs once per sequence with the category names as words. Its output is stored, and all methods
 work on the same masks through the same code as the phone.

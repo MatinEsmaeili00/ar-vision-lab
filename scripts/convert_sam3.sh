@@ -8,7 +8,7 @@
 # huggingface/transformers (Apache-2.0), pinned to a commit.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-IMAGE=${ARVL_IMAGE:-arvl-base:dev}
+IMAGE=${ARVL_IMAGE:-ar-vision-lab:latest}
 MODELS=${ARVL_MODELS_DIR:-$PWD/models}
 CKPT=${1:-$(ls "$HOME"/.cache/huggingface/hub/models--facebook--sam3/snapshots/*/sam3.pt | head -1)}
 CKPT=$(readlink -f "$CKPT")
