@@ -137,3 +137,16 @@ def test_comparison_on_an_own_annotated_clip(tmp_path, scene, cfg, hub):
     assert memory["idf1"] == 1.0 and memory["iou"] is None  # boxes only: no mask score is invented
     assert json.loads((folder / "manifest.json").read_text())["status"] == "done"
     assert (folder / "summary.csv").exists() and (folder / "recovery.csv").exists()
+
+
+def test_ten_minutes_later_only_memory_knows_the_object(scene, cfg, hub):
+    from arvl.evaluation.sequences import later, restarted
+
+    for color, kind, right in ((RED, "return", "recovered"), (BLUE, "replaced", "new_identity")):
+        seq, dets = sequence(scene, color, kind, track_after=1)  # SAM 3 itself would continue track 1
+        late = later(seq)
+        assert late.t(20) - late.t(19) > 600 and late.t(9) == seq.t(9) and late.kind == f"{kind}-late"
+        fresh = restarted(late, dets)
+        assert fresh[25][0].track_id != dets[25][0].track_id and fresh[5][0].track_id == dets[5][0].track_id
+        assert outcome(late, fresh, cfg, hub, plain=True)[0][0]["outcome"] == "new_identity"
+        assert outcome(late, fresh, cfg, hub, plain=False)[0][0]["outcome"] == right

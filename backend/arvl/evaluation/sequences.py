@@ -7,6 +7,10 @@ Each sequence has three parts: *before* (objects visible), *gap* (a card covers 
   replaced  another video of the same category starts: every object is new. The right answer is
             "not seen before", and giving out an old identity is a false recovery
 
+Both also exist as *late*: the same pictures, but 10 minutes pass and the tracker has restarted, so
+all track numbers are new (`later`). Then only the long-term memory can know the object. A tracker
+alone scores 0 there by construction.
+
 SAM 3 runs once per sequence and its output is stored. Every method then works on the same masks,
 so differences come from the method and not from chance. Methods run through `VisionPipeline`, the
 class the phone uses.
@@ -55,6 +59,11 @@ class Sequence:
     group: str = ""
     times: list[float] | None = None
     gaps: dict[str, list[tuple[int, int]]] = field(default_factory=dict)  # per object, for clips
+    output_of: str = ""  # uses the stored SAM 3 output of this sequence
+
+    @property
+    def late(self) -> bool:
+        return self.kind.endswith("-late")
 
     def t(self, i: int) -> float:
         return self.times[i] if self.times else i / FPS
@@ -115,7 +124,17 @@ def davis_sequences(data: Davis, split: str = "val", before: int = 15, gap: int 
         for (v, a), (w, b) in zip(videos, videos[1:] + videos[:1]):
             if v != w:
                 out.append(build(f"replaced-{v}-{w}", "replaced", v, w, a, b[:after], [category], v))
-    return out
+    return out + [later(s) for s in out]
+
+
+def later(seq: Sequence, seconds: float = 600.0) -> Sequence:
+    """The same pictures, but the second part happens much later and after a restart of the tracker."""
+    times = [seq.t(i) + (seconds if i > seq.gap[1] else 0) for i in range(seq.n)]
+    return replace(seq, id=f"late-{seq.id}", kind=f"{seq.kind}-late", times=times, output_of=seq.id)
+
+
+def restarted(seq: Sequence, dets: list[list[Detection]]) -> list[list[Detection]]:
+    return [[replace(d, track_id=d.track_id + 100_000) for d in ds] if i > seq.gap[1] else ds for i, ds in enumerate(dets)]
 
 
 # ---------------------------------------------------------------- stored SAM 3 output
@@ -153,7 +172,7 @@ class _Playback(SegmentationSession):
 def segment(seq: Sequence, cfg: PipelineConfig, get_sam, cache: Path) -> tuple[list[list[Detection]], float]:
     sam_key = {"prompts": seq.prompts, "n": seq.n, "gap": seq.gap, "detect": cfg.detect_threshold, "new": cfg.new_object_threshold,
                "max": cfg.max_objects, "input": get_sam.input, "v": 2}
-    f = cache / f"{seq.id}-{hashlib.sha256(json.dumps(sam_key).encode()).hexdigest()[:10]}.npz"
+    f = cache / f"{seq.output_of or seq.id}-{hashlib.sha256(json.dumps(sam_key).encode()).hexdigest()[:10]}.npz"
     if f.exists():
         z = np.load(f, allow_pickle=False)
         meta, shape = json.loads(str(z["meta"])), tuple(z["shape"])
@@ -217,7 +236,7 @@ def methods(base: PipelineConfig) -> dict[str, tuple[str, PipelineConfig]]:
         "dinov2": ("+ DINOv2 memory", make("dinov2")),
         "diffusion": ("+ diffusion memory", make("diffusion")),
         "diffusion+dinov2": ("+ diffusion + DINOv2 memory", make(["diffusion", "dinov2"])),
-        "combined": ("+ combined memory (" + ", ".join(best) + ")", make(best)),
+        "combined": ("+ combined memory (" + ", ".join({"color_hist": "color", "clip": "CLIP", "dinov2": "DINOv2", "sam3": "SAM 3"}.get(b, b) for b in best) + ")", make(best)),
         "combined+contour": ("+ combined memory + active contour", make(best, edge)),
     }
 
@@ -278,7 +297,7 @@ def recovery(seq: Sequence, frames: list[dict]) -> list[dict]:
             after = _settled([f["ids"][o] for f in seen])
             row = {"sequence": seq.id, "group": seq.group, "kind": seq.kind, "object": o, "before": before.get(o), "after": after, "gap_s": seq.t(end + 1) - seq.t(start)}
             old = {v for v in before.values() if v is not None}
-            if seq.kind == "replaced":
+            if seq.kind.startswith("replaced"):
                 row["outcome"] = "false_recovery" if after in old else "undecided" if after is None else "new_identity"
             elif before.get(o) is None:
                 row["outcome"] = "never_remembered"  # counts as not kept: same cases for every method
@@ -320,7 +339,8 @@ def summarise(rec: list[dict], objects: list[dict], ids: dict[str, dict], timing
         mean, lo, hi = bootstrap(groups)
         return {"mean": round(mean, 4), "ci95": [round(lo, 4), round(hi, 4)], "n": sum(map(len, groups.values()))}
 
-    back, new = [r for r in rec if r["kind"] != "replaced"], [r for r in rec if r["kind"] == "replaced"]
+    back, new = [r for r in rec if r["kind"] in ("return", "clip")], [r for r in rec if r["kind"] == "replaced"]
+    back_late, new_late = ([r for r in rec if r["kind"] == k] for k in ("return-late", "replaced-late"))
     delays = [r["delay_s"] for r in back if "delay_s" in r]
     found = [r for r in objects if r["found"]]
     used = [i for s, i in ids.items() if group_of[s] is not None and i["idf1"] is not None]
@@ -332,9 +352,15 @@ def summarise(rec: list[dict], objects: list[dict], ids: dict[str, dict], timing
         "undecided": rate(back, lambda r: r["outcome"] == "undecided"),
         "new_identity": rate(back, lambda r: r["outcome"] in ("new_identity", "never_remembered")),
         "false_recovery_of_new_objects": rate(new, lambda r: r["outcome"] == "false_recovery"),
+        "recovered_late": rate(back_late, lambda r: r["outcome"] == "recovered"),
+        "wrong_identity_late": rate(back_late, lambda r: r["outcome"] == "wrong_identity"),
+        "undecided_late": rate(back_late, lambda r: r["outcome"] == "undecided"),
+        "false_recovery_late": rate(new_late, lambda r: r["outcome"] == "false_recovery"),
         "recovery_delay_s": round(float(np.median(delays)), 3) if delays else None,
         "idf1": round(float(np.mean([i["idf1"] for i in used])), 4) if used else None,
         "id_switches": sum(i["id_switches"] for i in used),
+        # IDF1 counts a frame without a decided identity as a miss; this says how many have one.
+        "frames_with_identity": round(float(np.mean([i["found"] for i in used])), 4) if used else None,
         "iou": mean_of("iou", found), "dice": mean_of("dice", found), "boundary_f": mean_of("boundary_f", found), "jitter": mean_of("jitter", found),
         "ms_identity_median": med("identity"), "ms_contour_median": med("contour"),
         "ms_features_when_used": round(float(np.median(busy)), 1) if busy else None,
@@ -348,6 +374,8 @@ def run(sequences: list[Sequence], hub, base: PipelineConfig, get_sam, folder: P
     for n, seq in enumerate(sequences):
         progress(0.6 * n / len(sequences), f"SAM 3: {seq.id}")
         stored[seq.id], ms = segment(seq, base, get_sam, cache)
+        if seq.late:
+            stored[seq.id] = restarted(seq, stored[seq.id])
         sam_ms.append(ms)
     group_of = {s.id: s.group or s.id for s in sequences}
     result, tables = {"sam3_ms_median": round(float(np.median(sam_ms)), 1), "sequences": len(sequences), "methods": {}}, {"recovery": [], "objects": [], "summary": []}
@@ -357,8 +385,10 @@ def run(sequences: list[Sequence], hub, base: PipelineConfig, get_sam, folder: P
             progress(0.6 + 0.4 * (k + n / len(sequences)) / len(todo), f"{title}: {seq.id}")
             frames, rows, tm = play(seq, stored[seq.id], cfg, hub, plain=name.startswith("sam3"))
             rec += recovery(seq, frames)
-            objects += rows
             timing += tm
+            if seq.late:
+                continue  # same masks as the other half: only the identity is a new question
+            objects += rows
             if seq.kind != "replaced":
                 ids[seq.id] = identity_scores([f["ids"] for f in frames])
         s = summarise(rec, objects, ids, timing, group_of)
@@ -372,10 +402,13 @@ def run(sequences: list[Sequence], hub, base: PipelineConfig, get_sam, folder: P
     return result
 
 
-def run_davis(data: Davis, hub, cfg: PipelineConfig, load_sam, out: Path, chosen, limit: int, split: str = "val", name: str = "") -> Path:
+def run_davis(data: Davis, hub, cfg: PipelineConfig, load_sam, out: Path, chosen, limit: int, split: str = "val", name: str = "", late: bool = True) -> Path:
     seqs = davis_sequences(data, split)
     if limit:
         seqs = [s for s in seqs if s.kind == "return"][:limit] + [s for s in seqs if s.kind == "replaced"][:limit]
+        seqs += [later(s) for s in seqs]
+    if chosen == ["contours"] or not late:
+        seqs = [s for s in seqs if not s.late]
     get_sam = LazySam(load_sam)
     folder, manifest = new_run(out, name or ("contours" if chosen == ["contours"] else "sequences") + ("-quick" if limit else ""), "Refining SAM 3 masks: active contours" if chosen == ["contours"] else "Identity after an occlusion: full pipeline", cfg.model_dump(),
                                dataset=f"DAVIS 2017 {split} 480p with inserted occlusion", sequences=[s.id for s in seqs], frames_per_second=FPS, seeds={"card": 7, "bootstrap": 0})

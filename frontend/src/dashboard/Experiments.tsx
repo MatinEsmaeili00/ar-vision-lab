@@ -109,17 +109,19 @@ function Methods({ r }: { r: any }) {
   const any = (key: string) => names.some((n) => r.methods[n][key] != null)
   return (
     <>
-      <div className="card">
+      {(any('recovered') || !any('idf1')) && <div className="card">
         <div className="multiples two">
           {any('recovered') && <Bars title="Identity kept after the occlusion (higher is better)" bars={bars('recovered')} />}
           {any('false_recovery_of_new_objects') && <Bars title="New object mistaken for an old one (lower is better)" bars={bars('false_recovery_of_new_objects')} />}
+          {any('recovered_late') && <Bars title="Recognised 10 minutes later, tracker restarted (higher is better)" bars={bars('recovered_late')} />}
+          {any('false_recovery_late') && <Bars title="New object mistaken for an old one, 10 minutes later (lower is better)" bars={bars('false_recovery_late')} />}
           {!any('recovered') && !any('idf1') && <p className="dim">These clips have no ground truth, so only the speed is reported.</p>}
         </div>
-      </div>
+      </div>}
       <div className="card"><h2>All numbers</h2><div className="scroll"><table>
-        <thead><tr><th>Method</th><th>Kept</th><th>Wrong identity</th><th>Undecided</th><th>New taken for old</th><th>Delay</th><th>IDF1</th><th>ID switches</th><th>IoU</th><th>Dice</th><th>Boundary F</th><th>Extra jitter</th><th>Features</th><th>Contour</th></tr></thead>
-        <tbody>{names.map((n) => { const v = r.methods[n]; return <tr key={n}><td>{v.title}</td><td>{pct(v.recovered?.mean)}</td><td>{pct(v.wrong_identity?.mean)}</td><td>{pct(v.undecided?.mean)}</td><td>{pct(v.false_recovery_of_new_objects?.mean)}</td><td>{v.recovery_delay_s == null ? '–' : `${v.recovery_delay_s.toFixed(2)} s`}</td><td>{v.idf1?.toFixed(3) ?? '–'}</td><td>{v.idf1 == null ? '–' : v.id_switches}</td><td>{v.iou?.mean.toFixed(3) ?? '–'}</td><td>{v.dice?.mean.toFixed(3) ?? '–'}</td><td>{v.boundary_f?.mean.toFixed(3) ?? '–'}</td><td>{v.jitter?.mean.toFixed(3) ?? '–'}</td><td>{v.ms_features_when_used ? `${v.ms_features_when_used} ms` : '–'}</td><td>{v.ms_contour_median ? `${v.ms_contour_median} ms` : '–'}</td></tr> })}</tbody>
-      </table></div><p className="dim">SAM 3 itself: {r.sam3_ms_median} ms per frame. Mask scores count only objects that SAM 3 found.</p></div>
+        <thead><tr><th>Method</th><th>Kept</th><th>Wrong identity</th><th>Undecided</th><th>New taken for old</th><th>Kept, later</th><th>New for old, later</th><th>Delay</th><th>Frames named</th><th>IDF1</th><th>ID switches</th><th>IoU</th><th>Dice</th><th>Boundary F</th><th>Extra jitter</th><th>Features</th><th>Contour</th></tr></thead>
+        <tbody>{names.map((n) => { const v = r.methods[n]; return <tr key={n}><td>{v.title}</td><td>{pct(v.recovered?.mean)}</td><td>{pct(v.wrong_identity?.mean)}</td><td>{pct(v.undecided?.mean)}</td><td>{pct(v.false_recovery_of_new_objects?.mean)}</td><td>{pct(v.recovered_late?.mean)}</td><td>{pct(v.false_recovery_late?.mean)}</td><td>{v.recovery_delay_s == null ? '–' : `${v.recovery_delay_s.toFixed(2)} s`}</td><td>{pct(v.frames_with_identity)}</td><td>{v.idf1?.toFixed(3) ?? '–'}</td><td>{v.idf1 == null ? '–' : v.id_switches}</td><td>{v.iou?.mean.toFixed(3) ?? '–'}</td><td>{v.dice?.mean.toFixed(3) ?? '–'}</td><td>{v.boundary_f?.mean.toFixed(3) ?? '–'}</td><td>{v.jitter?.mean.toFixed(3) ?? '–'}</td><td>{v.ms_features_when_used ? `${v.ms_features_when_used} ms` : '–'}</td><td>{v.ms_contour_median ? `${v.ms_contour_median} ms` : '–'}</td></tr> })}</tbody>
+      </table></div><p className="dim">SAM 3 itself: {r.sam3_ms_median} ms per frame. Mask scores count only objects that SAM 3 found. IDF1 counts a frame as wrong while the app has not decided yet; “Frames named” shows how many have an identity.</p></div>
     </>
   )
 }
