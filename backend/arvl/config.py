@@ -37,6 +37,8 @@ class Settings(BaseSettings):
 
     segmenter: Literal["sam3", "mock"] = "sam3"
     sam3_dir: str = ""  # converted checkpoint; empty = models_dir/sam3-video-hf
+    sam3_input: int = 672  # multiples of 336 fit SAM 3's attention windows; 1008 = full accuracy
+    sam3_compile: bool = True
     max_sessions: int = 4
     max_upload_mb: int = 500
 

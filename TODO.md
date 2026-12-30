@@ -14,23 +14,23 @@ Legend: `[x]` done and checked on the DGX Spark · `[~]` in progress · `[ ]` no
 - [x] Docker image (ARM64, CUDA 13)
 - [x] Convert the local `sam3.pt` for the streaming tracker, verify with real inference
 - [x] SAM 3 streaming adapter with bounded memory, tap to select
-- [ ] Backend: sessions, pairing, auth, WebSocket frames, latest-frame queue
-- [ ] iPhone page: camera, overlay, prompt box, tap to select
+- [x] Backend: sessions, pairing, auth, WebSocket frames, latest-frame queue
+- [~] iPhone page: camera, overlay, prompt box, tap to select
 - [ ] Mac dashboard: live view of the phone session, webcam, video upload
 - [ ] Performance panel
 - [ ] End-to-end test with a real browser and a real model
 
 ## Phase 2 - Persistent identity (the research question)
 - [x] Feature extractors: diffusion, DINOv2, CLIP, SAM 3, color histogram
-- [~] Object memory: short-term, long-term, contextual (SQLite + vectors)
-- [ ] Object state machine and identity recovery
+- [x] Object memory: short-term, long-term, contextual (SQLite + vectors)
+- [x] Object state machine and identity recovery (unit tested, not yet measured on video)
 - [ ] Memory page
 - [ ] First measured comparison of the extractors
 
 ## Phase 3 - Refinement and evaluation
 - [x] Active contours: Kass, GAC, morphological GAC, Chan-Vese
-- [ ] Temporal: optical flow, Kalman, mask propagation
-- [ ] Recording, annotation, replay
+- [x] Temporal: optical flow, Kalman, mask propagation
+- [~] Recording, annotation, replay (backend done)
 - [ ] Experiment runner, metrics, CSV/JSON export, graphs
 
 ## Phase 4 - Later

@@ -41,6 +41,7 @@ class FeatureHub:
         self.cfg = cfg
         self._loaded: dict[str, FeatureExtractor] = {}
         self._lock = threading.Lock()
+        self._use = threading.Lock()
 
     def get(self, name: str) -> FeatureExtractor:
         with self._lock:
@@ -74,6 +75,11 @@ class FeatureHub:
 
     def extract(self, name: str, crop: Crop, mask: np.ndarray, frame_grid=None) -> Feature | None:
         ex = self.get(name)
+        with self._use:  # live sessions and experiments share the models
+            return self._run(ex, crop, mask, frame_grid)
+
+    @staticmethod
+    def _run(ex, crop, mask, frame_grid):
         if getattr(ex, "needs_frame_features", False):
             return ex.from_frame(frame_grid, mask) if frame_grid is not None else None
         return ex.extract(crop)
