@@ -1,6 +1,7 @@
 # AR Vision Lab on a DGX Spark.
 #
-#   scripts/lab.sh start | stop | restart | rebuild | logs | status | token
+#   scripts/lab.sh start | stop | restart | rebuild | logs | status | token | link
+#   scripts/lab.sh website token | on | off | logs
 #
 # The app listens on this machine only (127.0.0.1). The iPhone reaches it through a private
 # HTTPS address, see docs/DEPLOYMENT.md. Nothing here touches other containers or services.
@@ -30,6 +31,7 @@ services:
       ARVL_PORT: "8090"
       ARVL_DATA_DIR: /data
       ARVL_MODELS_DIR: /models
+      ARVL_TUNNEL_TOKEN: "" # only the tunnel below needs it
     volumes:
       - ${ARVL_HOST_DATA:-./data}:/data
       - ${ARVL_HOST_MODELS:-./models}:/models
@@ -47,6 +49,21 @@ services:
       interval: 30s
       timeout: 5s
       start_period: 90s
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  # Puts the lab on your own domain. Off unless started with `scripts/lab.sh website on`.
+  # It opens no port: it calls Cloudflare from the inside. See docs/CLOUDFLARE_SETUP.md.
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.2
+    profiles: [website]
+    command: tunnel --no-autoupdate run --url http://lab:8090
+    environment:
+      TUNNEL_TOKEN: ${ARVL_TUNNEL_TOKEN:-}
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
     logging:
       driver: json-file
       options: { max-size: "10m", max-file: "3" }

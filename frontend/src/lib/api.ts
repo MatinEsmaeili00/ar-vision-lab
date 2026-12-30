@@ -23,6 +23,15 @@ export async function api<T = any>(path: string, method = 'GET', body?: unknown)
   return r.json()
 }
 
+/** The key link: `https://.../#key=<access token>` signs this device in, then the key leaves the address bar.
+ *  It sits behind "#", so it never reaches a server log. */
+export async function signInFromLink(): Promise<void> {
+  const key = /^#key=(.+)$/.exec(location.hash)?.[1]
+  if (!key) return
+  history.replaceState(null, '', location.pathname)
+  await api('/login', 'POST', { token: decodeURIComponent(key) })
+}
+
 export const socketUrl = (path: string) => `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${path}`
 
 const HEADER = 16

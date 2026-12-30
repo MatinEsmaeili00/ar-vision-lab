@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { api } from '../lib/api'
+import { api, signInFromLink } from '../lib/api'
 import { drawResult, drawVirtual, fit, hit, keepClear, STATE_TEXT, type Layers } from '../lib/draw'
 import { estimateShift, type Thumb } from '../lib/follow'
 import { FrameSender, type Link, type StreamStats } from '../lib/stream'
@@ -28,11 +28,22 @@ export function CameraPage() {
   useEffect(() => {
     // The code sits behind "#", so it never reaches a server log.
     const code = location.hash.slice(1)
-    if (code) {
+    if (code && !code.startsWith('key=')) {
       history.replaceState(null, '', '/camera')
       redeem(code)
-    } else
-      api('/me').then((m) => setSession(m.role === 'camera' && m.alive ? m.session : null), () => setSession(null))
+      return
+    }
+    const open = async () => {
+      await signInFromLink()
+      const me = await api('/me')
+      if (me.role === 'admin') {
+        const mine = await api('/camera', 'POST', { session: sessionStorage.getItem('session') ?? '' })
+        sessionStorage.setItem('session', mine.session)
+        return mine.session
+      }
+      return me.role === 'camera' && me.alive ? me.session : null
+    }
+    open().then(setSession, (e) => { setProblem(e.message); setSession(null) })
   }, [redeem])
 
   if (session === undefined) return <main className="phone center"><p className="dim">Connecting</p></main>

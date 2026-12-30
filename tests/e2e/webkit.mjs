@@ -49,6 +49,21 @@ const code = (await desk.locator('.code').innerText()).replace(/\s/g, '')
   const boxes = await phone.evaluate(() => [...document.querySelectorAll('.controls button, .controls input')].every((e) => { const b = e.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight && b.height >= 40 }))
   step('WebKit: every control is on the screen after turning', boxes)
 }
+{
+  // The key link: a new phone opens one address and is in, without a code or a password.
+  const ctx = await browser.newContext({ ...devices['iPhone 15 Pro'] }), phone = await ctx.newPage()
+  phone.on('pageerror', (e) => errors.push('key link: ' + e.message))
+  await phone.goto(`${base}/#key=${encodeURIComponent(process.env.TOKEN)}`)
+  await phone.getByRole('button', { name: 'Start camera' }).waitFor({ timeout: 10000 })
+  step('WebKit: the key link opens the camera page', phone.url().endsWith('/camera'), new URL(phone.url()).pathname)
+  await phone.goto(base)
+  await phone.getByRole('button', { name: 'Start camera' }).waitFor({ timeout: 10000 })
+  step('WebKit: the plain address is enough from then on', true)
+  const stranger = await (await browser.newContext({ ...devices['iPhone 15 Pro'] })).newPage()
+  await stranger.goto(`${base}/#key=wrong`)
+  step('WebKit: a wrong key does not get in', await stranger.getByLabel('Pairing code').waitFor({ timeout: 10000 }).then(() => true, () => false))
+  await ctx.close()
+}
 await desk.waitForTimeout(500)
 step('WebKit: dashboard shows the phone', (await desk.locator('.view canvas').count()) > 0)
 await desk.screenshot({ path: `${out}/webkit-dashboard.png` })

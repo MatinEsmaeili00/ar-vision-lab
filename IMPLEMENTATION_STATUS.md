@@ -10,7 +10,9 @@
 |---|---|---|
 | Pairing by QR or code, one-time, 5 minutes | Tested | API tests, browser test |
 | Camera page, words, outlines, names, states | Tested | browser tests: Chromium with real SAM 3, and Safari's engine (WebKit) with the mock server |
-| **The same on a real iPhone 18 in Safari** | **Built** | needs the https address, see [DEPLOYMENT](docs/DEPLOYMENT.md) |
+| **The same on a real iPhone 18 in Safari** | **Built** | needs the https address, see [CLOUDFLARE_SETUP](docs/CLOUDFLARE_SETUP.md) |
+| Key link: one address signs a device in, no code or password | Tested | Safari's engine, wrong key refused (`tests/e2e/webkit.mjs`) |
+| Cloudflare tunnel for vision.matin.cc | Built | Spark side tested with the same headers; the tunnel itself does not exist yet |
 | Outline follows the object between results | Tested | unit tests, browser test pictures |
 | Reconnect, screen stays on, camera back after lock | Built | needs the real phone |
 | Tap to select | Tested | on real SAM 3 with a photo. A tap selects a *part* sometimes, for example the inside of a cup |
@@ -57,4 +59,4 @@ identity back to SAM 3's own memory. See [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.
 | Access token, signed cookies, roles, rate limits, origin check | Tested (API tests) |
 | No recording without a button, indicator on the phone | Tested (API tests, browser test) |
 | Listens on this machine only | Tested (`docker compose` binds 127.0.0.1) |
-| Independent security review | Not done. Do not put it on the open internet without Cloudflare Access or similar |
+| Independent security review | Not done. On vision.matin.cc the key link is the only lock; Cloudflare Access in front would be a second one |

@@ -51,14 +51,14 @@ On the DGX Spark:
 ```bash
 scripts/setup.sh          # once: build, convert SAM 3, download models (7 GB)
 scripts/lab.sh start
-scripts/lab.sh token      # password for the dashboard
+scripts/lab.sh link       # open this once on each device, then it stays signed in
 ```
 
 Dashboard: <http://127.0.0.1:8090> on the Spark. The iPhone needs an https address, because Safari
-only gives the camera to secure pages. The simplest way is one Tailscale command:
-[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+only gives the camera to secure pages. For that the lab goes on `vision.matin.cc`:
+[docs/CLOUDFLARE_SETUP.md](docs/CLOUDFLARE_SETUP.md) (not switched on yet).
 
-Then press **Connect phone**, scan the code, allow the camera, type `cup`.
+Then open the link on the iPhone, press **Start camera**, type `cup`.
 
 ## How it works
 
@@ -88,6 +88,7 @@ More: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) | benchmarks, results, how to repeat them, own clips |
 | [docs/RESOURCES.md](docs/RESOURCES.md) | models, data, code and their licences |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | how the parts work together |
+| [docs/CLOUDFLARE_SETUP.md](docs/CLOUDFLARE_SETUP.md) | put the lab on vision.matin.cc, step by step |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | install, iPhone connection, security, problems |
 | [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) | tested, built, planned |
 | [DEVELOPMENT_PLAN.md](DEVELOPMENT_PLAN.md) | order, choices and next steps |

@@ -33,7 +33,7 @@ class Settings(BaseSettings):
     access_token: str = ""  # empty = generated on first start, stored in data_dir
     allowed_origins: str = ""  # extra origins, comma separated; same-origin always works
     pairing_ttl_s: int = 300
-    login_ttl_s: int = 12 * 3600
+    login_ttl_s: int = 30 * 24 * 3600  # a phone or Mac stays signed in this long
 
     segmenter: Literal["sam3", "mock"] = "sam3"
     sam3_dir: str = ""  # converted checkpoint; empty = models_dir/sam3-video-hf

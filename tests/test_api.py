@@ -52,6 +52,16 @@ def test_nothing_is_open_without_signing_in(app):
             assert e.value.code == 4401
 
 
+def test_signed_in_phone_needs_no_pairing(app, admin):
+    first = admin.post("/api/camera", json={}).json()["session"]
+    assert admin.post("/api/camera", json={"session": first}).json()["session"] == first  # page opened again
+    with admin.websocket_connect(f"/ws/camera/{first}") as ws:
+        assert ws.receive_json()["type"] == "ready"
+        assert admin.post("/api/camera", json={}).json()["session"] != first  # a second phone gets its own
+    with TestClient(app) as stranger:
+        assert stranger.post("/api/camera", json={}).status_code == 401
+
+
 def test_login_is_rate_limited(app):
     with TestClient(app) as c:
         codes = [c.post("/api/login", json={"token": "x"}).status_code for _ in range(12)]

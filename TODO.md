@@ -3,6 +3,12 @@
 What is being worked on, in order. Updated with every push.
 Legend: `[x]` done and checked on the DGX Spark · `[~]` in progress · `[ ]` not started
 
+## Now
+- [x] Key link: a phone or Mac opens one address and is in, no password
+- [x] Spark side of the website, and the steps for the Mac: [docs/CLOUDFLARE_SETUP.md](docs/CLOUDFLARE_SETUP.md)
+- [ ] **Claude on the Mac:** create the Cloudflare tunnel for vision.matin.cc and switch it on
+- [ ] Try it on the real iPhone 18
+
 ## Phase 0 - Look before building
 - [x] Read the whole research board (28 papers, 13 groups)
 - [x] Inspect the DGX Spark: OS, GPU, CUDA, memory, disk, ports, containers
@@ -19,7 +25,6 @@ Legend: `[x]` done and checked on the DGX Spark · `[~]` in progress · `[ ]` no
 - [x] Mac dashboard: live view of the phone session, webcam, video upload
 - [x] Performance panel
 - [x] End-to-end test with a real browser and a real model (`tests/e2e/run.sh`)
-- [ ] Try it on the real iPhone 18 (needs the private HTTPS address, see below)
 
 ## Phase 2 - Persistent identity (the research question)
 - [x] Feature extractors: diffusion, DINOv2, CLIP, SAM 3, color histogram
@@ -49,5 +54,4 @@ Legend: `[x]` done and checked on the DGX Spark · `[~]` in progress · `[ ]` no
 - [ ] Native iPhone app (ARKit, LiDAR depth) for real depth ordering
 
 ## Needs a decision from Matin
-- [ ] Turn on the private HTTPS address for the iPhone (`tailscale serve`, see docs/DEPLOYMENT.md)
 - [ ] Repo is private for now. Make it public?

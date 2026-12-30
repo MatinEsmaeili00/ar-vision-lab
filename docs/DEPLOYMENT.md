@@ -31,38 +31,35 @@ After a start it takes about half a minute until SAM 3 is compiled. The dashboar
 Safari only gives a web page the camera on a secure address. `http://192.168...` does not work.
 The app listens on the Spark only (`127.0.0.1:8090`), so one of these has to stand in front.
 
-### Option A: Tailscale (recommended)
+### Option A: your own domain through a Cloudflare tunnel (chosen)
 
-Private: only devices signed in to your own Tailscale network can open the address. The certificate
-is real, so nothing has to be installed or trusted on the phone.
+`vision.matin.cc`, step by step in [CLOUDFLARE_SETUP.md](CLOUDFLARE_SETUP.md). A real certificate, nothing to
+install on the phone, works from any network. The site is on the internet, so the key link is the lock.
+Camera pictures pass through Cloudflare, encrypted on both legs but decrypted in between.
+
+### Option B: Tailscale
+
+Only devices signed in to your own Tailscale network can open the address, and pictures stay between
+your own devices. The phone needs the Tailscale app.
 
 1. On the Spark: `tailscale serve --bg --https=8443 http://127.0.0.1:8090`
 2. On the iPhone and the Mac: install the Tailscale app and sign in to the same network.
-3. On the Mac open `https://<name-of-the-spark>.<your-tailnet>.ts.net:8443`.
-4. Press **Connect phone** and scan the code with the iPhone camera.
+3. In `.env`: `ARVL_PUBLIC_URL=https://<name-of-the-spark>.<your-tailnet>.ts.net:8443`. Then open what
+   `scripts/lab.sh link` prints.
 
 To undo it: `tailscale serve --https=8443 off`. Use `serve`, never `funnel`: `funnel` is public.
 
-### Option B: your own domain through Cloudflare Tunnel
+### Not recommended: a self-made certificate
 
-For example `vision.matin.cc`. **Not set up. It changes DNS and a tunnel, so it needs your decision.**
-
-1. Add a public hostname to a tunnel that runs on the Spark, service `http://127.0.0.1:8090`.
-2. Put Cloudflare Access in front of it (only your e-mail address), because it is then on the internet.
-3. In `.env`: `ARVL_ALLOWED_ORIGINS=https://vision.matin.cc`, then `scripts/lab.sh start`.
-
-Camera pictures then pass through Cloudflare's network, encrypted on both legs but decrypted in
-between. With option A they stay between your own devices.
-
-### Option C: your own certificate on the local network
-
-Set `ARVL_TLS_CERT` and `ARVL_TLS_KEY`, for example with [mkcert](https://github.com/FiloSottile/mkcert),
-and trust its root certificate on the phone. More work, and useless on networks that block devices
-from seeing each other.
+The page opens after a warning, but iPhone Safari is reported to refuse the live connection (WebSocket)
+with such a certificate: [1](https://gist.github.com/apankrat/612dde3d7f01c4713c9579b0a94d9547),
+[2](https://cockpit-project.org/running/safari). Not tried here. `ARVL_TLS_CERT` and `ARVL_TLS_KEY` exist
+for a certificate the phone really trusts.
 
 ## On the iPhone
 
-1. Scan the code, allow the camera, press **Start camera**.
+1. Open the key link (`scripts/lab.sh link`) in Safari, press **Start camera**, allow the camera.
+   For somebody else's phone: **Connect phone** in the dashboard, and let them scan the code.
 2. Type what to find, for example `cup, bottle`, or tap an object.
 3. Tap an outlined object to see its name and state. **Remember** stores it right away.
 4. Optional: in Safari, Share, **Add to Home Screen** opens it without the address bar.
@@ -73,8 +70,10 @@ connection come back by themselves.
 
 ## Security
 
-- The dashboard needs the access token. Phones get a one-time code, valid for 5 minutes, that opens
-  exactly one session. A phone cannot see other sessions, memory, clips or settings.
+- The key link signs a device in for 30 days, with full access. Whoever has the link can use the lab.
+  New key: `scripts/lab.sh stop`, delete `data/access_token.txt` and `data/signing_key.txt`, start again.
+- A phone connected by scanning a code can do less: the code works once, for 5 minutes, and opens one
+  session. That phone cannot see other sessions, memory, clips or settings.
 - Cookies are signed, `HttpOnly` and `SameSite=Strict`. Other websites cannot use the API or the
   sockets. Sign-in, pairing and uploads are rate limited.
 - Nothing is recorded unless you press **Record**, and then the phone shows "Recording".

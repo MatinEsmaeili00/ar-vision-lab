@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { api } from '../lib/api'
+import { api, signInFromLink } from '../lib/api'
 import { Clips } from './Clips'
 import { Experiments } from './Experiments'
 import { Live } from './Live'
@@ -16,7 +16,7 @@ export function Dashboard() {
   const [health, setHealth] = useState<{ ready: boolean; error: string | null; mock: boolean } | null>(null)
 
   useEffect(() => {
-    api('/me').then((m) => setRole(m.role), () => setRole(null))
+    signInFromLink().catch(() => {}).then(() => api('/me')).then((m) => setRole(m.role), () => setRole(null))
     const out = () => setRole(null)
     const nav = () => location.hash.slice(1) in PAGES && setPage(location.hash.slice(1) as Page)
     window.addEventListener('signed-out', out)
@@ -56,7 +56,7 @@ function Login({ onIn }: { onIn: () => void }) {
       <form onSubmit={(e) => { e.preventDefault(); api('/login', 'POST', { token }).then(onIn, (x) => setProblem(x.message)) }}>
         <h1>AR Vision Lab</h1>
         <label>Access token<input type="password" autoFocus value={token} onChange={(e) => setToken(e.target.value)} autoComplete="current-password" /></label>
-        <p className="dim">On the DGX Spark: <code>cat data/access_token.txt</code></p>
+        <p className="dim">Or open the key link once. On the DGX Spark: <code>scripts/lab.sh link</code></p>
         {problem && <p className="problem" role="alert">{problem}</p>}
         <button className="primary" disabled={!token}>Sign in</button>
         <p className="dim">Connecting a phone? Open <a href="/camera">the camera page</a> instead.</p>

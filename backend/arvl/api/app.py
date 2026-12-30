@@ -41,6 +41,10 @@ class NewSession(BaseModel):
     source: str = Field("phone", pattern="^(phone|webcam)$")
 
 
+class OwnCamera(BaseModel):
+    session: str = Field("", max_length=60)
+
+
 class Tap(BaseModel):
     x: float = Field(ge=0, le=1)
     y: float = Field(ge=0, le=1)
@@ -162,7 +166,8 @@ def create_app(settings: Settings | None = None, model=None) -> FastAPI:
         return r
 
     def client(request: Request) -> str:
-        return request.client.host if request.client else "?"
+        # Behind the Cloudflare tunnel every visitor has the tunnel's address. Count them apart.
+        return request.headers.get("cf-connecting-ip") or (request.client.host if request.client else "?")
 
     def is_https(request: Request) -> bool:
         return request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
@@ -230,6 +235,19 @@ def create_app(settings: Settings | None = None, model=None) -> FastAPI:
             return {"session": sessions.create(body.name, body.source).id}
         except RuntimeError as exc:
             raise HTTPException(409, str(exc)) from exc
+
+    @app.post("/api/camera", dependencies=[admin])
+    async def own_camera(body: OwnCamera):
+        """A phone that is signed in with the key link needs no pairing. It gets its last session back
+        if that still runs, else one whose phone is gone, else a new one."""
+        phones = [x for x in sessions.sessions.values() if x.source == "phone"]
+        x = next((x for x in phones if x.id == body.session), None) or next((x for x in phones if x.camera is None), None)
+        try:
+            x = x or sessions.create("iPhone", "phone")
+        except RuntimeError as exc:
+            raise HTTPException(409, str(exc)) from exc
+        x.touched = time.time()
+        return {"session": x.id}
 
     @app.delete("/api/sessions/{sid}", dependencies=[admin])
     async def end_session(sid: str):
