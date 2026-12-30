@@ -256,7 +256,7 @@ function LiveCamera({ sid, onGone }: { sid: string; onGone: (why: string) => voi
       {!on && (
         <section className="intro">
           <h1>AR Vision Lab</h1>
-          <p>The camera picture goes to your DGX Spark and nowhere else. Nothing is saved unless you start a recording.</p>
+          <p>The camera picture goes to your DGX Spark and nowhere else. No video is saved unless you start a recording. The object memory keeps small pictures of the objects it learns, until you press Forget on the dashboard.</p>
           {error && <p className="problem" role="alert">{error}</p>}
           <button className="primary" disabled={starting} onClick={() => start(facing)}>{starting ? 'Starting' : 'Start camera'}</button>
         </section>
