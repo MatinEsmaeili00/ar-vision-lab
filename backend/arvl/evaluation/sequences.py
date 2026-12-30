@@ -372,13 +372,13 @@ def run(sequences: list[Sequence], hub, base: PipelineConfig, get_sam, folder: P
     return result
 
 
-def run_davis(data: Davis, hub, cfg: PipelineConfig, load_sam, out: Path, chosen, limit: int) -> Path:
-    seqs = davis_sequences(data)
+def run_davis(data: Davis, hub, cfg: PipelineConfig, load_sam, out: Path, chosen, limit: int, split: str = "val", name: str = "") -> Path:
+    seqs = davis_sequences(data, split)
     if limit:
         seqs = [s for s in seqs if s.kind == "return"][:limit] + [s for s in seqs if s.kind == "replaced"][:limit]
     get_sam = LazySam(load_sam)
-    folder, manifest = new_run(out, ("contours" if chosen == ["contours"] else "sequences") + ("-quick" if limit else ""), "Refining SAM 3 masks: active contours" if chosen == ["contours"] else "Identity after an occlusion: full pipeline", cfg.model_dump(),
-                               dataset="DAVIS 2017 val 480p with inserted occlusion", sequences=[s.id for s in seqs], frames_per_second=FPS, seeds={"card": 7, "bootstrap": 0})
+    folder, manifest = new_run(out, name or ("contours" if chosen == ["contours"] else "sequences") + ("-quick" if limit else ""), "Refining SAM 3 masks: active contours" if chosen == ["contours"] else "Identity after an occlusion: full pipeline", cfg.model_dump(),
+                               dataset=f"DAVIS 2017 {split} 480p with inserted occlusion", sequences=[s.id for s in seqs], frames_per_second=FPS, seeds={"card": 7, "bootstrap": 0})
     run(seqs, hub, cfg, get_sam, folder, manifest, data.root.parent / "sam3-output", chosen, lambda p, m: log.info("%3.0f%% %s", p * 100, m) if "SAM 3:" in m else None)
     return folder
 

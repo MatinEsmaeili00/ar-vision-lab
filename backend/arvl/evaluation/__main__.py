@@ -27,6 +27,7 @@ ap.add_argument("--blocks", default="0,1,2", help="ablation: UNet decoder blocks
 ap.add_argument("--methods", default="")
 ap.add_argument("--limit", type=int, default=0, help="only the first N sequences (quick check, not a result)")
 ap.add_argument("--apply", action="store_true", help="reid: use the measured calibration in the app from now on")
+ap.add_argument("--split", default="val", choices=["train", "val"], help="sequences: train is for tuning only")
 ap.add_argument("--name", default="")
 args = ap.parse_args()
 
@@ -94,5 +95,5 @@ elif args.what == "ablation":
 else:
     from .sequences import run_davis
 
-    folder = run_davis(data, hub, cfg, sam_model, Path(args.out), args.methods.split(",") if args.methods else None, args.limit)
+    folder = run_davis(data, hub, cfg, sam_model, Path(args.out), args.methods.split(",") if args.methods else None, args.limit, args.split, args.name)
 print(folder)

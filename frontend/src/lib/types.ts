@@ -79,7 +79,7 @@ export interface Config {
   }
   memory: { auto_remember: boolean; frozen: boolean; max_objects: number; max_references: number; min_quality: number; refresh_s: number; min_novelty: number }
   recovery: {
-    enabled: boolean; threshold: number; margin: number; votes: number; vote_window: number
+    enabled: boolean; threshold: number; margin: number; doubt: number; votes: number; vote_window: number
     spatial_weight: number; confirm_frames: number; lost_after_s: number; partial_ratio: number
   }
 }

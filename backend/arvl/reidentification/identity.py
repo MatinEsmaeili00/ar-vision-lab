@@ -47,7 +47,6 @@ class State(str, Enum):
 
 
 WHOLE = 0.88  # below this visible share a view is not used to learn looks or motion
-DOUBT = 1.0  # this many standard deviations below the border, a track is no longer believed
 
 SEEN = {State.VISIBLE, State.PARTIAL, State.RECOVERED}
 
@@ -162,7 +161,7 @@ class IdentityManager:
                 return
             score = self._score(self._features(frame, d, grid, self.deciding), obj.oid)
             obj.similarity = _shown(score)
-            if self.cfg.recovery.enabled and score is not None and score < self.border - DOUBT:
+            if self.cfg.recovery.enabled and score is not None and score < self.border - self.cfg.recovery.doubt:
                 obj.pending_frames += 1
                 if obj.pending_frames >= self.cfg.recovery.votes:
                     self._detach(obj, d, t, score)
@@ -212,7 +211,7 @@ class IdentityManager:
         obj.similarity = _shown(score)
         if self._familiar(vecs, obj.oid, 1 - m.min_novelty):
             return  # nothing new to learn from this view
-        if score is not None and score < self.border - DOUBT:
+        if score is not None and score < self.border - self.cfg.recovery.doubt:
             # Unlike everything known. Either a bad mask, or the tracker slid onto another object.
             # Never learn from it; look again soon, and let go if it stays that way.
             obj.last_ref = t - m.refresh_s + 0.4

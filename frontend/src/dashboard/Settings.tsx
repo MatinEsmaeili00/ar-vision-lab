@@ -44,6 +44,7 @@ export function Settings() {
           <Num label="Match needed" value={r.threshold} set={(v) => patch({ recovery: { threshold: v } })} min={0.05} max={0.95} step={0.05} />
           <p className="dim">0.50 is the measured border between the same and another object, for every feature.</p>
           <Num label="Lead over the second best" value={r.margin} set={(v) => patch({ recovery: { margin: v } })} min={0} max={2} step={0.1} />
+          <Num label="Trust in tracks that SAM 3 kept" value={r.doubt} set={(v) => patch({ recovery: { doubt: v } })} min={0} max={5} step={0.25} />
           <Num label="Frames that must agree" value={r.votes} set={(v) => patch({ recovery: { votes: v } })} min={1} max={10} />
           <Num label="Weight of the last position" value={r.spatial_weight} set={(v) => patch({ recovery: { spatial_weight: v } })} min={0} max={2} step={0.1} />
           <Num label="Seconds until an object counts as lost" value={r.lost_after_s} set={(v) => patch({ recovery: { lost_after_s: v } })} min={5} max={600} step={5} />
