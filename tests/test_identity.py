@@ -135,3 +135,17 @@ def test_moving_away_is_not_called_covered(cfg, hub, store, scene):
     _, t = run(m, scene, [[(1, RED, 160, 120, 60)]] * 15)
     run(m, scene, [[(1, RED, 160, 120, 60 - 3 * i)] for i in range(12)], t)
     assert only(m).state == State.VISIBLE
+
+
+def test_color_stays_the_same_from_new_to_recognised_again(scene, cfg, hub):
+    from conftest import RED
+    from arvl.evaluation.sequences import StoredModel
+    from arvl.memory.store import MemoryStore
+    from arvl.pipeline import VisionPipeline, to_json
+
+    frames = [scene.draw((1 if i < 10 else 7, RED, 100, 120, 40)) if i < 10 or i >= 20 else scene.draw() for i in range(30)]
+    pipe = VisionPipeline(StoredModel([d for _, d in frames]), hub, MemoryStore(":memory:"), cfg)
+    out = [to_json(pipe.process(f, i / 8), f.shape[:2]) for i, (f, _) in enumerate(frames)]
+    assert out[0]["objects"][0]["id"] is None and out[29]["objects"][0]["id"]  # new at first, known at the end
+    assert {o["color"] for m in out[:10] + out[26:] for o in m["objects"]} == {0}
+    assert out[15]["hidden"][0]["color"] == 0

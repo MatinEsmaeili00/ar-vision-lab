@@ -7,6 +7,7 @@ export type State =
 
 export interface Seen {
   track_id: number
+  color: number
   label: string
   score: number
   source: 'sam3' | 'flow' | 'mock'
@@ -25,6 +26,7 @@ export interface Seen {
 
 export interface Hidden {
   id: string
+  color: number
   name: string
   state: State
   reason?: string

@@ -16,17 +16,8 @@ export const STATE_TEXT: Record<State, string> = {
   identity_uncertain: 'not sure who this is',
 }
 
-const slots = new Map<string, number>()
-let next = 0
-export function colorOf(o: { id: string | null; track_id?: number | null }): string {
-  const key = o.id ?? `t${o.track_id}`, before = `t${o.track_id}`
-  if (o.id && !slots.has(key) && slots.has(before)) { // just got its identity: keep its color
-    slots.set(key, slots.get(before)!)
-    slots.delete(before)
-  }
-  if (!slots.has(key)) slots.set(key, next++)
-  return PALETTE[slots.get(key)! % PALETTE.length]
-}
+/** The server numbers the objects, so the phone and the Mac show the same color. */
+export const colorOf = (o: { color: number }): string => PALETTE[o.color % PALETTE.length]
 
 export interface Layers {
   masks?: boolean

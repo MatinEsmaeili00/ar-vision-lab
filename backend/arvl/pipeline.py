@@ -3,6 +3,7 @@ so what is measured is exactly what runs on the phone.
 """
 from __future__ import annotations
 
+import itertools
 import time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -34,6 +35,8 @@ class VisionPipeline:
         self.frame: np.ndarray | None = None
         self.t = 0.0
         self.restart_at = 0
+        self.colors: dict[str, int] = {}
+        self._next_color = itertools.count()
         self._apply(cfg)
 
     def _apply(self, cfg: PipelineConfig) -> None:
@@ -90,7 +93,20 @@ class VisionPipeline:
         lap("identity")
         timing["total"] = round((time.perf_counter() - start) * 1000, 1)
         timing["features"] = {k: round(v, 1) for k, v in self.identity.timing.items()}
-        return {"dets": dets, "objects": objects, "timing": timing, "source": "sam3" if use_sam else "flow"}
+        ids = {o["track_id"]: o["id"] for o in objects if o["track_id"] is not None}
+        colors = {d.track_id: self._color(ids.get(d.track_id), d.track_id) for d in dets}
+        colors.update({o["id"]: self._color(o["id"]) for o in objects if o["id"]})
+        return {"dets": dets, "objects": objects, "timing": timing, "source": "sam3" if use_sam else "flow", "colors": colors}
+
+    def _color(self, oid: str | None, track_id: int | None = None) -> int:
+        """Number of the overlay color. Given here, so that phone and dashboard show the same one."""
+        track = f"t{track_id}"
+        if oid and oid not in self.colors and track in self.colors:  # just got its identity: keep the color
+            self.colors[oid] = self.colors.pop(track)
+        key = oid or track
+        if key not in self.colors:
+            self.colors[key] = next(self._next_color)
+        return self.colors[key]
 
     def _refine(self, frame, dets, flow) -> None:
         def one(d: Detection):
@@ -151,11 +167,11 @@ def to_json(result: dict, shape: tuple[int, int], names: dict | None = None) -> 
     """The message both the phone and the dashboard draw."""
     h, w = shape
     objs = {o["track_id"]: o for o in result["objects"] if o["track_id"] is not None}
-    items = []
+    items, colors = [], result.get("colors", {})
     for d in result["dets"]:
         info = objs.get(d.track_id, {})
         items.append({
-            "track_id": d.track_id, "label": d.label, "score": round(d.score, 3), "source": d.source,
+            "track_id": d.track_id, "color": colors.get(d.track_id, 0), "label": d.label, "score": round(d.score, 3), "source": d.source,
             "box": [round(d.box[0] / w, 4), round(d.box[1] / h, 4), round(d.box[2] / w, 4), round(d.box[3] / h, 4)],
             "mask": polygons(d.mask),
             "refined": polygons(d.refined) if d.refined is not None and d.contour_info.get("changed") else None,
@@ -166,5 +182,5 @@ def to_json(result: dict, shape: tuple[int, int], names: dict | None = None) -> 
         if o["observed"]:
             continue
         box = o.get("predicted_box")
-        hidden.append({**o, "predicted_box": [round(box[0] / w, 4), round(box[1] / h, 4), round(box[2] / w, 4), round(box[3] / h, 4)] if box else None})
+        hidden.append({**o, "color": colors.get(o["id"], 0), "predicted_box": [round(box[0] / w, 4), round(box[1] / h, 4), round(box[2] / w, 4), round(box[3] / h, 4)] if box else None})
     return {"objects": items, "hidden": hidden, "timing": result["timing"], "source": result["source"], "size": [w, h]}
