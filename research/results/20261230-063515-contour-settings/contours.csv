@@ -1,0 +1,124 @@
+method,settings,iou,boundary_f,ms,iou_change,boundary_change
+sam3,,0.8874,0.9439,0.0,0.0,0.0
+round trip,"detail=512, max_shift=0.06",0.8872,0.9439,10.4349,-0.0002,-0.0
+round trip,"detail=256, max_shift=0.06",0.8854,0.9439,7.9844,-0.002,0.0001
+kass,"detail=512, max_shift=0.01, iterations=5, elasticity=0.0, rigidity=0.1",0.8596,0.9265,14.129,-0.0278,-0.0174
+kass,"detail=512, max_shift=0.01, iterations=5, elasticity=0.0015, rigidity=0.1",0.8591,0.926,12.0067,-0.0283,-0.0179
+kass,"detail=256, max_shift=0.01, iterations=5, elasticity=0.0, rigidity=0.1",0.8548,0.925,11.6147,-0.0326,-0.0189
+kass,"detail=512, max_shift=0.01, iterations=40, elasticity=0.0, rigidity=0.1",0.8551,0.9241,22.3643,-0.0323,-0.0197
+kass,"detail=256, max_shift=0.01, iterations=5, elasticity=0.0015, rigidity=0.1",0.8544,0.9244,10.4974,-0.033,-0.0194
+kass,"detail=512, max_shift=0.01, iterations=40, elasticity=0.0015, rigidity=0.1",0.8541,0.9228,21.5051,-0.0333,-0.021
+kass,"detail=512, max_shift=0.01, iterations=5, elasticity=0.015, rigidity=0.1",0.8535,0.9224,12.0091,-0.0339,-0.0215
+kass,"detail=256, max_shift=0.01, iterations=40, elasticity=0.0, rigidity=0.1",0.8502,0.9233,18.9501,-0.0372,-0.0205
+kass,"detail=256, max_shift=0.01, iterations=40, elasticity=0.0015, rigidity=0.1",0.8498,0.9224,18.4088,-0.0376,-0.0214
+kass,"detail=256, max_shift=0.01, iterations=5, elasticity=0.015, rigidity=0.1",0.8501,0.9208,10.1206,-0.0373,-0.0231
+kass,"detail=512, max_shift=0.01, iterations=5, elasticity=0.0, rigidity=1.0",0.8461,0.921,12.9601,-0.0412,-0.0228
+kass,"detail=512, max_shift=0.01, iterations=5, elasticity=0.0015, rigidity=1.0",0.8458,0.9208,12.2418,-0.0416,-0.023
+kass,"detail=512, max_shift=0.01, iterations=40, elasticity=0.015, rigidity=0.1",0.8453,0.9186,21.4776,-0.042,-0.0253
+kass,"detail=512, max_shift=0.01, iterations=5, elasticity=0.015, rigidity=1.0",0.8435,0.9198,12.3475,-0.0439,-0.024
+kass,"detail=256, max_shift=0.01, iterations=5, elasticity=0.0, rigidity=1.0",0.8442,0.9183,10.8045,-0.0432,-0.0256
+kass,"detail=256, max_shift=0.01, iterations=40, elasticity=0.015, rigidity=0.1",0.8441,0.9181,18.5561,-0.0433,-0.0258
+kass,"detail=256, max_shift=0.01, iterations=5, elasticity=0.0015, rigidity=1.0",0.8439,0.918,10.0527,-0.0435,-0.0259
+kass,"detail=512, max_shift=0.01, iterations=40, elasticity=0.0, rigidity=1.0",0.8419,0.9191,21.3857,-0.0455,-0.0248
+kass,"detail=512, max_shift=0.01, iterations=40, elasticity=0.0015, rigidity=1.0",0.8415,0.9187,21.119,-0.0459,-0.0251
+kass,"detail=256, max_shift=0.01, iterations=40, elasticity=0.0, rigidity=1.0",0.8409,0.9192,18.6747,-0.0465,-0.0247
+kass,"detail=256, max_shift=0.01, iterations=40, elasticity=0.0015, rigidity=1.0",0.8406,0.9186,18.4302,-0.0468,-0.0253
+kass,"detail=256, max_shift=0.01, iterations=5, elasticity=0.015, rigidity=1.0",0.8419,0.9166,10.2636,-0.0455,-0.0272
+kass,"detail=512, max_shift=0.01, iterations=40, elasticity=0.015, rigidity=1.0",0.8375,0.9162,21.2871,-0.0499,-0.0277
+kass,"detail=256, max_shift=0.01, iterations=40, elasticity=0.015, rigidity=1.0",0.8373,0.9158,18.699,-0.0501,-0.0281
+kass,"detail=512, max_shift=0.06, iterations=5, elasticity=0.0, rigidity=0.1",0.8235,0.8785,15.4244,-0.0639,-0.0654
+kass,"detail=512, max_shift=0.06, iterations=5, elasticity=0.0015, rigidity=0.1",0.8222,0.876,13.6093,-0.0652,-0.0678
+kass,"detail=256, max_shift=0.06, iterations=5, elasticity=0.0, rigidity=0.1",0.8177,0.873,11.7255,-0.0697,-0.0709
+kass,"detail=256, max_shift=0.06, iterations=5, elasticity=0.0015, rigidity=0.1",0.8167,0.871,10.8475,-0.0707,-0.0728
+kass,"detail=512, max_shift=0.06, iterations=5, elasticity=0.015, rigidity=0.1",0.8081,0.8511,13.1508,-0.0792,-0.0928
+kass,"detail=256, max_shift=0.06, iterations=5, elasticity=0.015, rigidity=0.1",0.8045,0.8492,10.6927,-0.0829,-0.0947
+kass,"detail=512, max_shift=0.06, iterations=40, elasticity=0.0, rigidity=0.1",0.8009,0.8486,23.0403,-0.0865,-0.0952
+kass,"detail=512, max_shift=0.06, iterations=40, elasticity=0.0015, rigidity=0.1",0.7965,0.8407,22.903,-0.0909,-0.1031
+kass,"detail=256, max_shift=0.06, iterations=40, elasticity=0.0, rigidity=0.1",0.7916,0.8362,19.272,-0.0958,-0.1076
+kass,"detail=256, max_shift=0.06, iterations=40, elasticity=0.0015, rigidity=0.1",0.7892,0.8321,19.4285,-0.0982,-0.1117
+kass,"detail=512, max_shift=0.06, iterations=5, elasticity=0.0, rigidity=1.0",0.791,0.8289,14.4947,-0.0964,-0.115
+kass,"detail=512, max_shift=0.06, iterations=5, elasticity=0.0015, rigidity=1.0",0.7898,0.827,13.5434,-0.0976,-0.1169
+kass,"detail=256, max_shift=0.06, iterations=5, elasticity=0.0, rigidity=1.0",0.7879,0.8241,11.4645,-0.0995,-0.1197
+kass,"detail=256, max_shift=0.06, iterations=5, elasticity=0.0015, rigidity=1.0",0.7867,0.8221,10.7145,-0.1007,-0.1217
+kass,"detail=512, max_shift=0.06, iterations=5, elasticity=0.015, rigidity=1.0",0.7806,0.8102,13.8658,-0.1068,-0.1337
+kass,"detail=256, max_shift=0.06, iterations=5, elasticity=0.015, rigidity=1.0",0.7772,0.8049,11.1231,-0.1102,-0.139
+kass,"detail=256, max_shift=0.06, iterations=40, elasticity=0.015, rigidity=0.1",0.7637,0.7854,18.8394,-0.1237,-0.1584
+kass,"detail=256, max_shift=0.06, iterations=40, elasticity=0.0, rigidity=1.0",0.7571,0.7749,19.2308,-0.1303,-0.169
+kass,"detail=256, max_shift=0.06, iterations=40, elasticity=0.0015, rigidity=1.0",0.7546,0.7705,19.1632,-0.1328,-0.1734
+kass,"detail=512, max_shift=0.06, iterations=40, elasticity=0.015, rigidity=0.1",0.7558,0.7619,23.0263,-0.1316,-0.182
+kass,"detail=512, max_shift=0.06, iterations=40, elasticity=0.0, rigidity=1.0",0.753,0.754,22.9537,-0.1344,-0.1899
+kass,"detail=512, max_shift=0.06, iterations=40, elasticity=0.0015, rigidity=1.0",0.7498,0.7481,22.8357,-0.1376,-0.1958
+kass,"detail=256, max_shift=0.06, iterations=40, elasticity=0.015, rigidity=1.0",0.736,0.7366,19.042,-0.1514,-0.2072
+kass,"detail=512, max_shift=0.06, iterations=40, elasticity=0.015, rigidity=1.0",0.7235,0.7035,22.4619,-0.1639,-0.2404
+gac,"detail=512, max_shift=0.01, iterations=3, edge_attraction=1.0",0.8883,0.9431,12.1257,0.0009,-0.0008
+gac,"detail=512, max_shift=0.01, iterations=3, edge_attraction=0.3",0.8873,0.9435,12.516,-0.0001,-0.0004
+gac,"detail=512, max_shift=0.06, iterations=3, edge_attraction=0.3",0.8873,0.9435,13.4765,-0.0001,-0.0004
+gac,"detail=512, max_shift=0.06, iterations=3, edge_attraction=1.0",0.888,0.9428,13.7858,0.0006,-0.0011
+gac,"detail=512, max_shift=0.01, iterations=12, edge_attraction=0.3",0.8871,0.9412,27.5867,-0.0003,-0.0027
+gac,"detail=256, max_shift=0.01, iterations=3, edge_attraction=0.3",0.885,0.9432,9.8842,-0.0024,-0.0006
+gac,"detail=256, max_shift=0.06, iterations=3, edge_attraction=0.3",0.8849,0.9432,10.2478,-0.0025,-0.0006
+gac,"detail=512, max_shift=0.06, iterations=12, edge_attraction=0.3",0.8865,0.9407,28.8325,-0.0009,-0.0032
+gac,"detail=256, max_shift=0.01, iterations=3, edge_attraction=1.0",0.8846,0.9423,9.7769,-0.0028,-0.0016
+gac,"detail=512, max_shift=0.01, iterations=12, edge_attraction=1.0",0.8852,0.9412,26.5687,-0.0022,-0.0027
+gac,"detail=256, max_shift=0.06, iterations=3, edge_attraction=1.0",0.8841,0.942,10.3218,-0.0033,-0.0019
+gac,"detail=512, max_shift=0.06, iterations=12, edge_attraction=1.0",0.8827,0.9403,28.8387,-0.0047,-0.0035
+gac,"detail=256, max_shift=0.01, iterations=12, edge_attraction=0.3",0.8817,0.938,18.8783,-0.0057,-0.0059
+gac,"detail=256, max_shift=0.06, iterations=12, edge_attraction=0.3",0.8808,0.9371,19.4701,-0.0066,-0.0067
+gac,"detail=512, max_shift=0.01, iterations=40, edge_attraction=0.3",0.8809,0.937,74.907,-0.0065,-0.0068
+gac,"detail=512, max_shift=0.01, iterations=40, edge_attraction=1.0",0.8792,0.9377,76.9002,-0.0082,-0.0062
+gac,"detail=256, max_shift=0.01, iterations=12, edge_attraction=1.0",0.8773,0.9365,18.8672,-0.0101,-0.0073
+gac,"detail=512, max_shift=0.06, iterations=40, edge_attraction=0.3",0.8757,0.9344,80.8179,-0.0117,-0.0095
+gac,"detail=256, max_shift=0.06, iterations=12, edge_attraction=1.0",0.8742,0.9346,19.3223,-0.0131,-0.0093
+gac,"detail=512, max_shift=0.06, iterations=40, edge_attraction=1.0",0.8703,0.9346,78.8776,-0.0171,-0.0093
+gac,"detail=256, max_shift=0.01, iterations=40, edge_attraction=0.3",0.8703,0.9275,47.5245,-0.0171,-0.0164
+gac,"detail=256, max_shift=0.01, iterations=40, edge_attraction=1.0",0.8686,0.929,46.9723,-0.0188,-0.0149
+gac,"detail=256, max_shift=0.06, iterations=40, edge_attraction=0.3",0.8643,0.9208,47.7271,-0.0231,-0.023
+gac,"detail=256, max_shift=0.06, iterations=40, edge_attraction=1.0",0.8574,0.9189,47.3563,-0.03,-0.025
+morph_gac,"detail=512, max_shift=0.01, iterations=2, smoothing=1",0.8832,0.9433,11.4394,-0.0042,-0.0006
+morph_gac,"detail=512, max_shift=0.01, iterations=2, smoothing=0",0.8792,0.9455,8.3305,-0.0082,0.0016
+morph_gac,"detail=512, max_shift=0.06, iterations=2, smoothing=1",0.8806,0.9432,12.8185,-0.0068,-0.0006
+morph_gac,"detail=512, max_shift=0.01, iterations=8, smoothing=1",0.8794,0.9422,23.827,-0.0079,-0.0016
+morph_gac,"detail=512, max_shift=0.01, iterations=40, smoothing=1",0.8792,0.9422,88.7349,-0.0082,-0.0017
+morph_gac,"detail=512, max_shift=0.06, iterations=2, smoothing=0",0.875,0.9459,9.3892,-0.0123,0.0021
+morph_gac,"detail=512, max_shift=0.01, iterations=8, smoothing=0",0.8756,0.9452,9.6459,-0.0118,0.0013
+morph_gac,"detail=512, max_shift=0.01, iterations=40, smoothing=0",0.8751,0.9449,18.648,-0.0123,0.001
+morph_gac,"detail=256, max_shift=0.01, iterations=2, smoothing=1",0.8745,0.9408,9.5786,-0.0129,-0.0031
+morph_gac,"detail=256, max_shift=0.01, iterations=2, smoothing=0",0.8685,0.9447,7.0503,-0.0189,0.0008
+morph_gac,"detail=512, max_shift=0.06, iterations=8, smoothing=1",0.8709,0.9419,24.8046,-0.0164,-0.002
+morph_gac,"detail=256, max_shift=0.06, iterations=2, smoothing=1",0.8718,0.9406,10.1342,-0.0155,-0.0032
+morph_gac,"detail=256, max_shift=0.01, iterations=8, smoothing=0",0.8676,0.9436,8.1061,-0.0198,-0.0002
+morph_gac,"detail=512, max_shift=0.06, iterations=40, smoothing=1",0.8695,0.9413,87.9841,-0.0178,-0.0026
+morph_gac,"detail=256, max_shift=0.01, iterations=40, smoothing=0",0.8666,0.9433,12.7218,-0.0208,-0.0006
+morph_gac,"detail=256, max_shift=0.06, iterations=2, smoothing=0",0.8643,0.9451,7.738,-0.0231,0.0013
+morph_gac,"detail=256, max_shift=0.01, iterations=8, smoothing=1",0.8708,0.9383,16.6346,-0.0166,-0.0056
+morph_gac,"detail=256, max_shift=0.01, iterations=40, smoothing=1",0.8705,0.9381,55.4432,-0.0169,-0.0057
+morph_gac,"detail=512, max_shift=0.06, iterations=8, smoothing=0",0.8592,0.9459,11.1402,-0.0282,0.002
+morph_gac,"detail=512, max_shift=0.06, iterations=40, smoothing=0",0.8555,0.9381,19.4882,-0.0319,-0.0057
+morph_gac,"detail=256, max_shift=0.06, iterations=8, smoothing=1",0.8599,0.9336,17.0682,-0.0274,-0.0103
+morph_gac,"detail=256, max_shift=0.06, iterations=40, smoothing=1",0.8583,0.932,55.5213,-0.0291,-0.0118
+morph_gac,"detail=256, max_shift=0.06, iterations=8, smoothing=0",0.845,0.9324,8.526,-0.0424,-0.0115
+morph_gac,"detail=256, max_shift=0.06, iterations=40, smoothing=0",0.8399,0.9201,13.6698,-0.0475,-0.0238
+chan_vese,"detail=512, max_shift=0.01, iterations=1, smoothing=1",0.8785,0.9435,7.8206,-0.0089,-0.0003
+chan_vese,"detail=512, max_shift=0.01, iterations=1, smoothing=0",0.8772,0.9445,6.0163,-0.0101,0.0006
+chan_vese,"detail=512, max_shift=0.06, iterations=1, smoothing=0",0.8772,0.9445,7.7417,-0.0101,0.0006
+chan_vese,"detail=512, max_shift=0.06, iterations=1, smoothing=1",0.8783,0.9434,8.8337,-0.0091,-0.0004
+chan_vese,"detail=256, max_shift=0.01, iterations=1, smoothing=0",0.8694,0.9442,5.7343,-0.018,0.0004
+chan_vese,"detail=256, max_shift=0.06, iterations=1, smoothing=0",0.8694,0.9442,6.2416,-0.018,0.0004
+chan_vese,"detail=256, max_shift=0.01, iterations=1, smoothing=1",0.871,0.9424,6.8794,-0.0164,-0.0015
+chan_vese,"detail=256, max_shift=0.06, iterations=1, smoothing=1",0.8707,0.9421,7.4522,-0.0167,-0.0018
+chan_vese,"detail=512, max_shift=0.01, iterations=3, smoothing=1",0.856,0.9418,12.2411,-0.0314,-0.0021
+chan_vese,"detail=512, max_shift=0.01, iterations=3, smoothing=0",0.8515,0.9443,6.931,-0.0359,0.0004
+chan_vese,"detail=512, max_shift=0.01, iterations=10, smoothing=0",0.8409,0.9399,10.7292,-0.0465,-0.0039
+chan_vese,"detail=512, max_shift=0.01, iterations=10, smoothing=1",0.8445,0.9362,28.5616,-0.0429,-0.0076
+chan_vese,"detail=512, max_shift=0.06, iterations=3, smoothing=1",0.8395,0.9403,13.5876,-0.0479,-0.0036
+chan_vese,"detail=256, max_shift=0.01, iterations=3, smoothing=1",0.8445,0.9341,9.609,-0.0429,-0.0098
+chan_vese,"detail=256, max_shift=0.01, iterations=3, smoothing=0",0.8389,0.9389,6.2936,-0.0485,-0.005
+chan_vese,"detail=512, max_shift=0.06, iterations=3, smoothing=0",0.8313,0.945,8.653,-0.0561,0.0011
+chan_vese,"detail=256, max_shift=0.01, iterations=10, smoothing=0",0.837,0.938,8.2326,-0.0504,-0.0058
+chan_vese,"detail=256, max_shift=0.01, iterations=10, smoothing=1",0.8398,0.9323,19.4501,-0.0476,-0.0115
+chan_vese,"detail=256, max_shift=0.06, iterations=3, smoothing=1",0.8199,0.9221,10.2376,-0.0675,-0.0217
+chan_vese,"detail=256, max_shift=0.06, iterations=3, smoothing=0",0.8084,0.9331,6.8361,-0.079,-0.0107
+chan_vese,"detail=512, max_shift=0.06, iterations=10, smoothing=0",0.728,0.8478,11.8003,-0.1594,-0.0961
+chan_vese,"detail=512, max_shift=0.06, iterations=10, smoothing=1",0.754,0.8208,29.3221,-0.1334,-0.123
+chan_vese,"detail=256, max_shift=0.06, iterations=10, smoothing=1",0.7152,0.7535,19.9797,-0.1722,-0.1904
+chan_vese,"detail=256, max_shift=0.06, iterations=10, smoothing=0",0.6804,0.7807,8.941,-0.207,-0.1631

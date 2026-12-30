@@ -1,6 +1,7 @@
 """python -m arvl.evaluation reid        which feature recognises an object again
 python -m arvl.evaluation ablation    how to read the features out (train videos only)
 python -m arvl.evaluation sequences   full pipeline on videos with an inserted occlusion
+python -m arvl.evaluation contours    settings of the active contours (train videos only, no GPU)
 """
 import argparse
 import logging
@@ -17,7 +18,7 @@ for noisy in ("httpx", "transformers", "diffusers"):
     logging.getLogger(noisy).setLevel(logging.ERROR)
 
 ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-ap.add_argument("what", choices=["reid", "ablation", "sequences"])
+ap.add_argument("what", choices=["reid", "ablation", "sequences", "contours"])
 ap.add_argument("--data", default=os.environ.get("ARVL_DAVIS", "data/datasets/DAVIS"))
 ap.add_argument("--out", default="research/results")
 ap.add_argument("--extractors", default="color_hist,clip,dinov2,diffusion,sam3")
@@ -93,6 +94,15 @@ elif args.what == "ablation":
     for m, o, c in by:
         if c == 0.0:
             print(f"{m:50}{o:10}" + "".join(f"{by[m, o, x]['top1']:>8.3f} ({by[m, o, x]['auroc']:.2f})" for x in (0.0, 0.6, "light")))
+elif args.what == "contours":
+    from .contours import run
+
+    folder, manifest = new_run(Path(args.out), args.name or "contour-settings", "Settings of the active contours", cfg.contour.model_dump(),
+                               dataset="DAVIS 2017 train 480p", split="train only")
+    result = run(data, cfg)
+    finish(folder, manifest, result, {"contours": result["rows"]})
+    for r in result["rows"]:
+        print(f"{r['method']:12}{r['settings']:62}{r['iou']:.4f} ({r['iou_change']:+.4f})   boundary {r['boundary_f']:.4f} ({r['boundary_change']:+.4f})  {r['ms']:6.1f} ms")
 else:
     from .sequences import run_davis
 

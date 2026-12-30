@@ -1,0 +1,1113 @@
+{
+ "masks": 242,
+ "videos": 59,
+ "rows": [
+  {
+   "method": "sam3",
+   "settings": "",
+   "iou": 0.8874,
+   "boundary_f": 0.9439,
+   "ms": 0.0,
+   "iou_change": 0.0,
+   "boundary_change": 0.0
+  },
+  {
+   "method": "round trip",
+   "settings": "detail=512, max_shift=0.06",
+   "iou": 0.8872,
+   "boundary_f": 0.9439,
+   "ms": 10.4349,
+   "iou_change": -0.0002,
+   "boundary_change": -0.0
+  },
+  {
+   "method": "round trip",
+   "settings": "detail=256, max_shift=0.06",
+   "iou": 0.8854,
+   "boundary_f": 0.9439,
+   "ms": 7.9844,
+   "iou_change": -0.002,
+   "boundary_change": 0.0001
+  },
+  {
+   "method": "kass",
+   "settings": "detail=512, max_shift=0.01, iterations=5, elasticity=0.0, rigidity=0.1",
+   "iou": 0.8596,
+   "boundary_f": 0.9265,
+   "ms": 14.129,
+   "iou_change": -0.0278,
+   "boundary_change": -0.0174
+  },
+  {
+   "method": "kass",
+   "settings": "detail=512, max_shift=0.01, iterations=5, elasticity=0.0015, rigidity=0.1",
+   "iou": 0.8591,
+   "boundary_f": 0.926,
+   "ms": 12.0067,
+   "iou_change": -0.0283,
+   "boundary_change": -0.0179
+  },
+  {
+   "method": "kass",
+   "settings": "detail=256, max_shift=0.01, iterations=5, elasticity=0.0, rigidity=0.1",
+   "iou": 0.8548,
+   "boundary_f": 0.925,
+   "ms": 11.6147,
+   "iou_change": -0.0326,
+   "boundary_change": -0.0189
+  },
+  {
+   "method": "kass",
+   "settings": "detail=512, max_shift=0.01, iterations=40, elasticity=0.0, rigidity=0.1",
+   "iou": 0.8551,
+   "boundary_f": 0.9241,
+   "ms": 22.3643,
+   "iou_change": -0.0323,
+   "boundary_change": -0.0197
+  },
+  {
+   "method": "kass",
+   "settings": "detail=256, max_shift=0.01, iterations=5, elasticity=0.0015, rigidity=0.1",
+   "iou": 0.8544,
+   "boundary_f": 0.9244,
+   "ms": 10.4974,
+   "iou_change": -0.033,
+   "boundary_change": -0.0194
+  },
+  {
+   "method": "kass",
+   "settings": "detail=512, max_shift=0.01, iterations=40, elasticity=0.0015, rigidity=0.1",
+   "iou": 0.8541,
+   "boundary_f": 0.9228,
+   "ms": 21.5051,
+   "iou_change": -0.0333,
+   "boundary_change": -0.021
+  },
+  {
+   "method": "kass",
+   "settings": "detail=512, max_shift=0.01, iterations=5, elasticity=0.015, rigidity=0.1",
+   "iou": 0.8535,
+   "boundary_f": 0.9224,
+   "ms": 12.0091,
+   "iou_change": -0.0339,
+   "boundary_change": -0.0215
+  },
+  {
+   "method": "kass",
+   "settings": "detail=256, max_shift=0.01, iterations=40, elasticity=0.0, rigidity=0.1",
+   "iou": 0.8502,
+   "boundary_f": 0.9233,
+   "ms": 18.9501,
+   "iou_change": -0.0372,
+   "boundary_change": -0.0205
+  },
+  {
+   "method": "kass",
+   "settings": "detail=256, max_shift=0.01, iterations=40, elasticity=0.0015, rigidity=0.1",
+   "iou": 0.8498,
+   "boundary_f": 0.9224,
+   "ms": 18.4088,
+   "iou_change": -0.0376,
+   "boundary_change": -0.0214
+  },
+  {
+   "method": "kass",
+   "settings": "detail=256, max_shift=0.01, iterations=5, elasticity=0.015, rigidity=0.1",
+   "iou": 0.8501,
+   "boundary_f": 0.9208,
+   "ms": 10.1206,
+   "iou_change": -0.0373,
+   "boundary_change": -0.0231
+  },
+  {
+   "method": "kass",
+   "settings": "detail=512, max_shift=0.01, iterations=5, elasticity=0.0, rigidity=1.0",
+   "iou": 0.8461,
+   "boundary_f": 0.921,
+   "ms": 12.9601,
+   "iou_change": -0.0412,
+   "boundary_change": -0.0228
+  },
+  {
+   "method": "kass",
+   "settings": "detail=512, max_shift=0.01, iterations=5, elasticity=0.0015, rigidity=1.0",
+   "iou": 0.8458,
+   "boundary_f": 0.9208,
+   "ms": 12.2418,
+   "iou_change": -0.0416,
+   "boundary_change": -0.023
+  },
+  {
+   "method": "kass",
+   "settings": "detail=512, max_shift=0.01, iterations=40, elasticity=0.015, rigidity=0.1",
+   "iou": 0.8453,
+   "boundary_f": 0.9186,
+   "ms": 21.4776,
+   "iou_change": -0.042,
+   "boundary_change": -0.0253
+  },
+  {
+   "method": "kass",
+   "settings": "detail=512, max_shift=0.01, iterations=5, elasticity=0.015, rigidity=1.0",
+   "iou": 0.8435,
+   "boundary_f": 0.9198,
+   "ms": 12.3475,
+   "iou_change": -0.0439,
+   "boundary_change": -0.024
+  },
+  {
+   "method": "kass",
+   "settings": "detail=256, max_shift=0.01, iterations=5, elasticity=0.0, rigidity=1.0",
+   "iou": 0.8442,
+   "boundary_f": 0.9183,
+   "ms": 10.8045,
+   "iou_change": -0.0432,
+   "boundary_change": -0.0256
+  },
+  {
+   "method": "kass",
+   "settings": "detail=256, max_shift=0.01, iterations=40, elasticity=0.015, rigidity=0.1",
+   "iou": 0.8441,
+   "boundary_f": 0.9181,
+   "ms": 18.5561,
+   "iou_change": -0.0433,
+   "boundary_change": -0.0258
+  },
+  {
+   "method": "kass",
+   "settings": "detail=256, max_shift=0.01, iterations=5, elasticity=0.0015, rigidity=1.0",
+   "iou": 0.8439,
+   "boundary_f": 0.918,
+   "ms": 10.0527,
+   "iou_change": -0.0435,
+   "boundary_change": -0.0259
+  },
+  {
+   "method": "kass",
+   "settings": "detail=512, max_shift=0.01, iterations=40, elasticity=0.0, rigidity=1.0",
+   "iou": 0.8419,
+   "boundary_f": 0.9191,
+   "ms": 21.3857,
+   "iou_change": -0.0455,
+   "boundary_change": -0.0248
+  },
+  {
+   "method": "kass",
+   "settings": "detail=512, max_shift=0.01, iterations=40, elasticity=0.0015, rigidity=1.0",
+   "iou": 0.8415,
+   "boundary_f": 0.9187,
+   "ms": 21.119,
+   "iou_change": -0.0459,
+   "boundary_change": -0.0251
+  },
+  {
+   "method": "kass",
+   "settings": "detail=256, max_shift=0.01, iterations=40, elasticity=0.0, rigidity=1.0",
+   "iou": 0.8409,
+   "boundary_f": 0.9192,
+   "ms": 18.6747,
+   "iou_change": -0.0465,
+   "boundary_change": -0.0247
+  },
+  {
+   "method": "kass",
+   "settings": "detail=256, max_shift=0.01, iterations=40, elasticity=0.0015, rigidity=1.0",
+   "iou": 0.8406,
+   "boundary_f": 0.9186,
+   "ms": 18.4302,
+   "iou_change": -0.0468,
+   "boundary_change": -0.0253
+  },
+  {
+   "method": "kass",
+   "settings": "detail=256, max_shift=0.01, iterations=5, elasticity=0.015, rigidity=1.0",
+   "iou": 0.8419,
+   "boundary_f": 0.9166,
+   "ms": 10.2636,
+   "iou_change": -0.0455,
+   "boundary_change": -0.0272
+  },
+  {
+   "method": "kass",
+   "settings": "detail=512, max_shift=0.01, iterations=40, elasticity=0.015, rigidity=1.0",
+   "iou": 0.8375,
+   "boundary_f": 0.9162,
+   "ms": 21.2871,
+   "iou_change": -0.0499,
+   "boundary_change": -0.0277
+  },
+  {
+   "method": "kass",
+   "settings": "detail=256, max_shift=0.01, iterations=40, elasticity=0.015, rigidity=1.0",
+   "iou": 0.8373,
+   "boundary_f": 0.9158,
+   "ms": 18.699,
+   "iou_change": -0.0501,
+   "boundary_change": -0.0281
+  },
+  {
+   "method": "kass",
+   "settings": "detail=512, max_shift=0.06, iterations=5, elasticity=0.0, rigidity=0.1",
+   "iou": 0.8235,
+   "boundary_f": 0.8785,
+   "ms": 15.4244,
+   "iou_change": -0.0639,
+   "boundary_change": -0.0654
+  },
+  {
+   "method": "kass",
+   "settings": "detail=512, max_shift=0.06, iterations=5, elasticity=0.0015, rigidity=0.1",
+   "iou": 0.8222,
+   "boundary_f": 0.876,
+   "ms": 13.6093,
+   "iou_change": -0.0652,
+   "boundary_change": -0.0678
+  },
+  {
+   "method": "kass",
+   "settings": "detail=256, max_shift=0.06, iterations=5, elasticity=0.0, rigidity=0.1",
+   "iou": 0.8177,
+   "boundary_f": 0.873,
+   "ms": 11.7255,
+   "iou_change": -0.0697,
+   "boundary_change": -0.0709
+  },
+  {
+   "method": "kass",
+   "settings": "detail=256, max_shift=0.06, iterations=5, elasticity=0.0015, rigidity=0.1",
+   "iou": 0.8167,
+   "boundary_f": 0.871,
+   "ms": 10.8475,
+   "iou_change": -0.0707,
+   "boundary_change": -0.0728
+  },
+  {
+   "method": "kass",
+   "settings": "detail=512, max_shift=0.06, iterations=5, elasticity=0.015, rigidity=0.1",
+   "iou": 0.8081,
+   "boundary_f": 0.8511,
+   "ms": 13.1508,
+   "iou_change": -0.0792,
+   "boundary_change": -0.0928
+  },
+  {
+   "method": "kass",
+   "settings": "detail=256, max_shift=0.06, iterations=5, elasticity=0.015, rigidity=0.1",
+   "iou": 0.8045,
+   "boundary_f": 0.8492,
+   "ms": 10.6927,
+   "iou_change": -0.0829,
+   "boundary_change": -0.0947
+  },
+  {
+   "method": "kass",
+   "settings": "detail=512, max_shift=0.06, iterations=40, elasticity=0.0, rigidity=0.1",
+   "iou": 0.8009,
+   "boundary_f": 0.8486,
+   "ms": 23.0403,
+   "iou_change": -0.0865,
+   "boundary_change": -0.0952
+  },
+  {
+   "method": "kass",
+   "settings": "detail=512, max_shift=0.06, iterations=40, elasticity=0.0015, rigidity=0.1",
+   "iou": 0.7965,
+   "boundary_f": 0.8407,
+   "ms": 22.903,
+   "iou_change": -0.0909,
+   "boundary_change": -0.1031
+  },
+  {
+   "method": "kass",
+   "settings": "detail=256, max_shift=0.06, iterations=40, elasticity=0.0, rigidity=0.1",
+   "iou": 0.7916,
+   "boundary_f": 0.8362,
+   "ms": 19.272,
+   "iou_change": -0.0958,
+   "boundary_change": -0.1076
+  },
+  {
+   "method": "kass",
+   "settings": "detail=256, max_shift=0.06, iterations=40, elasticity=0.0015, rigidity=0.1",
+   "iou": 0.7892,
+   "boundary_f": 0.8321,
+   "ms": 19.4285,
+   "iou_change": -0.0982,
+   "boundary_change": -0.1117
+  },
+  {
+   "method": "kass",
+   "settings": "detail=512, max_shift=0.06, iterations=5, elasticity=0.0, rigidity=1.0",
+   "iou": 0.791,
+   "boundary_f": 0.8289,
+   "ms": 14.4947,
+   "iou_change": -0.0964,
+   "boundary_change": -0.115
+  },
+  {
+   "method": "kass",
+   "settings": "detail=512, max_shift=0.06, iterations=5, elasticity=0.0015, rigidity=1.0",
+   "iou": 0.7898,
+   "boundary_f": 0.827,
+   "ms": 13.5434,
+   "iou_change": -0.0976,
+   "boundary_change": -0.1169
+  },
+  {
+   "method": "kass",
+   "settings": "detail=256, max_shift=0.06, iterations=5, elasticity=0.0, rigidity=1.0",
+   "iou": 0.7879,
+   "boundary_f": 0.8241,
+   "ms": 11.4645,
+   "iou_change": -0.0995,
+   "boundary_change": -0.1197
+  },
+  {
+   "method": "kass",
+   "settings": "detail=256, max_shift=0.06, iterations=5, elasticity=0.0015, rigidity=1.0",
+   "iou": 0.7867,
+   "boundary_f": 0.8221,
+   "ms": 10.7145,
+   "iou_change": -0.1007,
+   "boundary_change": -0.1217
+  },
+  {
+   "method": "kass",
+   "settings": "detail=512, max_shift=0.06, iterations=5, elasticity=0.015, rigidity=1.0",
+   "iou": 0.7806,
+   "boundary_f": 0.8102,
+   "ms": 13.8658,
+   "iou_change": -0.1068,
+   "boundary_change": -0.1337
+  },
+  {
+   "method": "kass",
+   "settings": "detail=256, max_shift=0.06, iterations=5, elasticity=0.015, rigidity=1.0",
+   "iou": 0.7772,
+   "boundary_f": 0.8049,
+   "ms": 11.1231,
+   "iou_change": -0.1102,
+   "boundary_change": -0.139
+  },
+  {
+   "method": "kass",
+   "settings": "detail=256, max_shift=0.06, iterations=40, elasticity=0.015, rigidity=0.1",
+   "iou": 0.7637,
+   "boundary_f": 0.7854,
+   "ms": 18.8394,
+   "iou_change": -0.1237,
+   "boundary_change": -0.1584
+  },
+  {
+   "method": "kass",
+   "settings": "detail=256, max_shift=0.06, iterations=40, elasticity=0.0, rigidity=1.0",
+   "iou": 0.7571,
+   "boundary_f": 0.7749,
+   "ms": 19.2308,
+   "iou_change": -0.1303,
+   "boundary_change": -0.169
+  },
+  {
+   "method": "kass",
+   "settings": "detail=256, max_shift=0.06, iterations=40, elasticity=0.0015, rigidity=1.0",
+   "iou": 0.7546,
+   "boundary_f": 0.7705,
+   "ms": 19.1632,
+   "iou_change": -0.1328,
+   "boundary_change": -0.1734
+  },
+  {
+   "method": "kass",
+   "settings": "detail=512, max_shift=0.06, iterations=40, elasticity=0.015, rigidity=0.1",
+   "iou": 0.7558,
+   "boundary_f": 0.7619,
+   "ms": 23.0263,
+   "iou_change": -0.1316,
+   "boundary_change": -0.182
+  },
+  {
+   "method": "kass",
+   "settings": "detail=512, max_shift=0.06, iterations=40, elasticity=0.0, rigidity=1.0",
+   "iou": 0.753,
+   "boundary_f": 0.754,
+   "ms": 22.9537,
+   "iou_change": -0.1344,
+   "boundary_change": -0.1899
+  },
+  {
+   "method": "kass",
+   "settings": "detail=512, max_shift=0.06, iterations=40, elasticity=0.0015, rigidity=1.0",
+   "iou": 0.7498,
+   "boundary_f": 0.7481,
+   "ms": 22.8357,
+   "iou_change": -0.1376,
+   "boundary_change": -0.1958
+  },
+  {
+   "method": "kass",
+   "settings": "detail=256, max_shift=0.06, iterations=40, elasticity=0.015, rigidity=1.0",
+   "iou": 0.736,
+   "boundary_f": 0.7366,
+   "ms": 19.042,
+   "iou_change": -0.1514,
+   "boundary_change": -0.2072
+  },
+  {
+   "method": "kass",
+   "settings": "detail=512, max_shift=0.06, iterations=40, elasticity=0.015, rigidity=1.0",
+   "iou": 0.7235,
+   "boundary_f": 0.7035,
+   "ms": 22.4619,
+   "iou_change": -0.1639,
+   "boundary_change": -0.2404
+  },
+  {
+   "method": "gac",
+   "settings": "detail=512, max_shift=0.01, iterations=3, edge_attraction=1.0",
+   "iou": 0.8883,
+   "boundary_f": 0.9431,
+   "ms": 12.1257,
+   "iou_change": 0.0009,
+   "boundary_change": -0.0008
+  },
+  {
+   "method": "gac",
+   "settings": "detail=512, max_shift=0.01, iterations=3, edge_attraction=0.3",
+   "iou": 0.8873,
+   "boundary_f": 0.9435,
+   "ms": 12.516,
+   "iou_change": -0.0001,
+   "boundary_change": -0.0004
+  },
+  {
+   "method": "gac",
+   "settings": "detail=512, max_shift=0.06, iterations=3, edge_attraction=0.3",
+   "iou": 0.8873,
+   "boundary_f": 0.9435,
+   "ms": 13.4765,
+   "iou_change": -0.0001,
+   "boundary_change": -0.0004
+  },
+  {
+   "method": "gac",
+   "settings": "detail=512, max_shift=0.06, iterations=3, edge_attraction=1.0",
+   "iou": 0.888,
+   "boundary_f": 0.9428,
+   "ms": 13.7858,
+   "iou_change": 0.0006,
+   "boundary_change": -0.0011
+  },
+  {
+   "method": "gac",
+   "settings": "detail=512, max_shift=0.01, iterations=12, edge_attraction=0.3",
+   "iou": 0.8871,
+   "boundary_f": 0.9412,
+   "ms": 27.5867,
+   "iou_change": -0.0003,
+   "boundary_change": -0.0027
+  },
+  {
+   "method": "gac",
+   "settings": "detail=256, max_shift=0.01, iterations=3, edge_attraction=0.3",
+   "iou": 0.885,
+   "boundary_f": 0.9432,
+   "ms": 9.8842,
+   "iou_change": -0.0024,
+   "boundary_change": -0.0006
+  },
+  {
+   "method": "gac",
+   "settings": "detail=256, max_shift=0.06, iterations=3, edge_attraction=0.3",
+   "iou": 0.8849,
+   "boundary_f": 0.9432,
+   "ms": 10.2478,
+   "iou_change": -0.0025,
+   "boundary_change": -0.0006
+  },
+  {
+   "method": "gac",
+   "settings": "detail=512, max_shift=0.06, iterations=12, edge_attraction=0.3",
+   "iou": 0.8865,
+   "boundary_f": 0.9407,
+   "ms": 28.8325,
+   "iou_change": -0.0009,
+   "boundary_change": -0.0032
+  },
+  {
+   "method": "gac",
+   "settings": "detail=256, max_shift=0.01, iterations=3, edge_attraction=1.0",
+   "iou": 0.8846,
+   "boundary_f": 0.9423,
+   "ms": 9.7769,
+   "iou_change": -0.0028,
+   "boundary_change": -0.0016
+  },
+  {
+   "method": "gac",
+   "settings": "detail=512, max_shift=0.01, iterations=12, edge_attraction=1.0",
+   "iou": 0.8852,
+   "boundary_f": 0.9412,
+   "ms": 26.5687,
+   "iou_change": -0.0022,
+   "boundary_change": -0.0027
+  },
+  {
+   "method": "gac",
+   "settings": "detail=256, max_shift=0.06, iterations=3, edge_attraction=1.0",
+   "iou": 0.8841,
+   "boundary_f": 0.942,
+   "ms": 10.3218,
+   "iou_change": -0.0033,
+   "boundary_change": -0.0019
+  },
+  {
+   "method": "gac",
+   "settings": "detail=512, max_shift=0.06, iterations=12, edge_attraction=1.0",
+   "iou": 0.8827,
+   "boundary_f": 0.9403,
+   "ms": 28.8387,
+   "iou_change": -0.0047,
+   "boundary_change": -0.0035
+  },
+  {
+   "method": "gac",
+   "settings": "detail=256, max_shift=0.01, iterations=12, edge_attraction=0.3",
+   "iou": 0.8817,
+   "boundary_f": 0.938,
+   "ms": 18.8783,
+   "iou_change": -0.0057,
+   "boundary_change": -0.0059
+  },
+  {
+   "method": "gac",
+   "settings": "detail=256, max_shift=0.06, iterations=12, edge_attraction=0.3",
+   "iou": 0.8808,
+   "boundary_f": 0.9371,
+   "ms": 19.4701,
+   "iou_change": -0.0066,
+   "boundary_change": -0.0067
+  },
+  {
+   "method": "gac",
+   "settings": "detail=512, max_shift=0.01, iterations=40, edge_attraction=0.3",
+   "iou": 0.8809,
+   "boundary_f": 0.937,
+   "ms": 74.907,
+   "iou_change": -0.0065,
+   "boundary_change": -0.0068
+  },
+  {
+   "method": "gac",
+   "settings": "detail=512, max_shift=0.01, iterations=40, edge_attraction=1.0",
+   "iou": 0.8792,
+   "boundary_f": 0.9377,
+   "ms": 76.9002,
+   "iou_change": -0.0082,
+   "boundary_change": -0.0062
+  },
+  {
+   "method": "gac",
+   "settings": "detail=256, max_shift=0.01, iterations=12, edge_attraction=1.0",
+   "iou": 0.8773,
+   "boundary_f": 0.9365,
+   "ms": 18.8672,
+   "iou_change": -0.0101,
+   "boundary_change": -0.0073
+  },
+  {
+   "method": "gac",
+   "settings": "detail=512, max_shift=0.06, iterations=40, edge_attraction=0.3",
+   "iou": 0.8757,
+   "boundary_f": 0.9344,
+   "ms": 80.8179,
+   "iou_change": -0.0117,
+   "boundary_change": -0.0095
+  },
+  {
+   "method": "gac",
+   "settings": "detail=256, max_shift=0.06, iterations=12, edge_attraction=1.0",
+   "iou": 0.8742,
+   "boundary_f": 0.9346,
+   "ms": 19.3223,
+   "iou_change": -0.0131,
+   "boundary_change": -0.0093
+  },
+  {
+   "method": "gac",
+   "settings": "detail=512, max_shift=0.06, iterations=40, edge_attraction=1.0",
+   "iou": 0.8703,
+   "boundary_f": 0.9346,
+   "ms": 78.8776,
+   "iou_change": -0.0171,
+   "boundary_change": -0.0093
+  },
+  {
+   "method": "gac",
+   "settings": "detail=256, max_shift=0.01, iterations=40, edge_attraction=0.3",
+   "iou": 0.8703,
+   "boundary_f": 0.9275,
+   "ms": 47.5245,
+   "iou_change": -0.0171,
+   "boundary_change": -0.0164
+  },
+  {
+   "method": "gac",
+   "settings": "detail=256, max_shift=0.01, iterations=40, edge_attraction=1.0",
+   "iou": 0.8686,
+   "boundary_f": 0.929,
+   "ms": 46.9723,
+   "iou_change": -0.0188,
+   "boundary_change": -0.0149
+  },
+  {
+   "method": "gac",
+   "settings": "detail=256, max_shift=0.06, iterations=40, edge_attraction=0.3",
+   "iou": 0.8643,
+   "boundary_f": 0.9208,
+   "ms": 47.7271,
+   "iou_change": -0.0231,
+   "boundary_change": -0.023
+  },
+  {
+   "method": "gac",
+   "settings": "detail=256, max_shift=0.06, iterations=40, edge_attraction=1.0",
+   "iou": 0.8574,
+   "boundary_f": 0.9189,
+   "ms": 47.3563,
+   "iou_change": -0.03,
+   "boundary_change": -0.025
+  },
+  {
+   "method": "morph_gac",
+   "settings": "detail=512, max_shift=0.01, iterations=2, smoothing=1",
+   "iou": 0.8832,
+   "boundary_f": 0.9433,
+   "ms": 11.4394,
+   "iou_change": -0.0042,
+   "boundary_change": -0.0006
+  },
+  {
+   "method": "morph_gac",
+   "settings": "detail=512, max_shift=0.01, iterations=2, smoothing=0",
+   "iou": 0.8792,
+   "boundary_f": 0.9455,
+   "ms": 8.3305,
+   "iou_change": -0.0082,
+   "boundary_change": 0.0016
+  },
+  {
+   "method": "morph_gac",
+   "settings": "detail=512, max_shift=0.06, iterations=2, smoothing=1",
+   "iou": 0.8806,
+   "boundary_f": 0.9432,
+   "ms": 12.8185,
+   "iou_change": -0.0068,
+   "boundary_change": -0.0006
+  },
+  {
+   "method": "morph_gac",
+   "settings": "detail=512, max_shift=0.01, iterations=8, smoothing=1",
+   "iou": 0.8794,
+   "boundary_f": 0.9422,
+   "ms": 23.827,
+   "iou_change": -0.0079,
+   "boundary_change": -0.0016
+  },
+  {
+   "method": "morph_gac",
+   "settings": "detail=512, max_shift=0.01, iterations=40, smoothing=1",
+   "iou": 0.8792,
+   "boundary_f": 0.9422,
+   "ms": 88.7349,
+   "iou_change": -0.0082,
+   "boundary_change": -0.0017
+  },
+  {
+   "method": "morph_gac",
+   "settings": "detail=512, max_shift=0.06, iterations=2, smoothing=0",
+   "iou": 0.875,
+   "boundary_f": 0.9459,
+   "ms": 9.3892,
+   "iou_change": -0.0123,
+   "boundary_change": 0.0021
+  },
+  {
+   "method": "morph_gac",
+   "settings": "detail=512, max_shift=0.01, iterations=8, smoothing=0",
+   "iou": 0.8756,
+   "boundary_f": 0.9452,
+   "ms": 9.6459,
+   "iou_change": -0.0118,
+   "boundary_change": 0.0013
+  },
+  {
+   "method": "morph_gac",
+   "settings": "detail=512, max_shift=0.01, iterations=40, smoothing=0",
+   "iou": 0.8751,
+   "boundary_f": 0.9449,
+   "ms": 18.648,
+   "iou_change": -0.0123,
+   "boundary_change": 0.001
+  },
+  {
+   "method": "morph_gac",
+   "settings": "detail=256, max_shift=0.01, iterations=2, smoothing=1",
+   "iou": 0.8745,
+   "boundary_f": 0.9408,
+   "ms": 9.5786,
+   "iou_change": -0.0129,
+   "boundary_change": -0.0031
+  },
+  {
+   "method": "morph_gac",
+   "settings": "detail=256, max_shift=0.01, iterations=2, smoothing=0",
+   "iou": 0.8685,
+   "boundary_f": 0.9447,
+   "ms": 7.0503,
+   "iou_change": -0.0189,
+   "boundary_change": 0.0008
+  },
+  {
+   "method": "morph_gac",
+   "settings": "detail=512, max_shift=0.06, iterations=8, smoothing=1",
+   "iou": 0.8709,
+   "boundary_f": 0.9419,
+   "ms": 24.8046,
+   "iou_change": -0.0164,
+   "boundary_change": -0.002
+  },
+  {
+   "method": "morph_gac",
+   "settings": "detail=256, max_shift=0.06, iterations=2, smoothing=1",
+   "iou": 0.8718,
+   "boundary_f": 0.9406,
+   "ms": 10.1342,
+   "iou_change": -0.0155,
+   "boundary_change": -0.0032
+  },
+  {
+   "method": "morph_gac",
+   "settings": "detail=256, max_shift=0.01, iterations=8, smoothing=0",
+   "iou": 0.8676,
+   "boundary_f": 0.9436,
+   "ms": 8.1061,
+   "iou_change": -0.0198,
+   "boundary_change": -0.0002
+  },
+  {
+   "method": "morph_gac",
+   "settings": "detail=512, max_shift=0.06, iterations=40, smoothing=1",
+   "iou": 0.8695,
+   "boundary_f": 0.9413,
+   "ms": 87.9841,
+   "iou_change": -0.0178,
+   "boundary_change": -0.0026
+  },
+  {
+   "method": "morph_gac",
+   "settings": "detail=256, max_shift=0.01, iterations=40, smoothing=0",
+   "iou": 0.8666,
+   "boundary_f": 0.9433,
+   "ms": 12.7218,
+   "iou_change": -0.0208,
+   "boundary_change": -0.0006
+  },
+  {
+   "method": "morph_gac",
+   "settings": "detail=256, max_shift=0.06, iterations=2, smoothing=0",
+   "iou": 0.8643,
+   "boundary_f": 0.9451,
+   "ms": 7.738,
+   "iou_change": -0.0231,
+   "boundary_change": 0.0013
+  },
+  {
+   "method": "morph_gac",
+   "settings": "detail=256, max_shift=0.01, iterations=8, smoothing=1",
+   "iou": 0.8708,
+   "boundary_f": 0.9383,
+   "ms": 16.6346,
+   "iou_change": -0.0166,
+   "boundary_change": -0.0056
+  },
+  {
+   "method": "morph_gac",
+   "settings": "detail=256, max_shift=0.01, iterations=40, smoothing=1",
+   "iou": 0.8705,
+   "boundary_f": 0.9381,
+   "ms": 55.4432,
+   "iou_change": -0.0169,
+   "boundary_change": -0.0057
+  },
+  {
+   "method": "morph_gac",
+   "settings": "detail=512, max_shift=0.06, iterations=8, smoothing=0",
+   "iou": 0.8592,
+   "boundary_f": 0.9459,
+   "ms": 11.1402,
+   "iou_change": -0.0282,
+   "boundary_change": 0.002
+  },
+  {
+   "method": "morph_gac",
+   "settings": "detail=512, max_shift=0.06, iterations=40, smoothing=0",
+   "iou": 0.8555,
+   "boundary_f": 0.9381,
+   "ms": 19.4882,
+   "iou_change": -0.0319,
+   "boundary_change": -0.0057
+  },
+  {
+   "method": "morph_gac",
+   "settings": "detail=256, max_shift=0.06, iterations=8, smoothing=1",
+   "iou": 0.8599,
+   "boundary_f": 0.9336,
+   "ms": 17.0682,
+   "iou_change": -0.0274,
+   "boundary_change": -0.0103
+  },
+  {
+   "method": "morph_gac",
+   "settings": "detail=256, max_shift=0.06, iterations=40, smoothing=1",
+   "iou": 0.8583,
+   "boundary_f": 0.932,
+   "ms": 55.5213,
+   "iou_change": -0.0291,
+   "boundary_change": -0.0118
+  },
+  {
+   "method": "morph_gac",
+   "settings": "detail=256, max_shift=0.06, iterations=8, smoothing=0",
+   "iou": 0.845,
+   "boundary_f": 0.9324,
+   "ms": 8.526,
+   "iou_change": -0.0424,
+   "boundary_change": -0.0115
+  },
+  {
+   "method": "morph_gac",
+   "settings": "detail=256, max_shift=0.06, iterations=40, smoothing=0",
+   "iou": 0.8399,
+   "boundary_f": 0.9201,
+   "ms": 13.6698,
+   "iou_change": -0.0475,
+   "boundary_change": -0.0238
+  },
+  {
+   "method": "chan_vese",
+   "settings": "detail=512, max_shift=0.01, iterations=1, smoothing=1",
+   "iou": 0.8785,
+   "boundary_f": 0.9435,
+   "ms": 7.8206,
+   "iou_change": -0.0089,
+   "boundary_change": -0.0003
+  },
+  {
+   "method": "chan_vese",
+   "settings": "detail=512, max_shift=0.01, iterations=1, smoothing=0",
+   "iou": 0.8772,
+   "boundary_f": 0.9445,
+   "ms": 6.0163,
+   "iou_change": -0.0101,
+   "boundary_change": 0.0006
+  },
+  {
+   "method": "chan_vese",
+   "settings": "detail=512, max_shift=0.06, iterations=1, smoothing=0",
+   "iou": 0.8772,
+   "boundary_f": 0.9445,
+   "ms": 7.7417,
+   "iou_change": -0.0101,
+   "boundary_change": 0.0006
+  },
+  {
+   "method": "chan_vese",
+   "settings": "detail=512, max_shift=0.06, iterations=1, smoothing=1",
+   "iou": 0.8783,
+   "boundary_f": 0.9434,
+   "ms": 8.8337,
+   "iou_change": -0.0091,
+   "boundary_change": -0.0004
+  },
+  {
+   "method": "chan_vese",
+   "settings": "detail=256, max_shift=0.01, iterations=1, smoothing=0",
+   "iou": 0.8694,
+   "boundary_f": 0.9442,
+   "ms": 5.7343,
+   "iou_change": -0.018,
+   "boundary_change": 0.0004
+  },
+  {
+   "method": "chan_vese",
+   "settings": "detail=256, max_shift=0.06, iterations=1, smoothing=0",
+   "iou": 0.8694,
+   "boundary_f": 0.9442,
+   "ms": 6.2416,
+   "iou_change": -0.018,
+   "boundary_change": 0.0004
+  },
+  {
+   "method": "chan_vese",
+   "settings": "detail=256, max_shift=0.01, iterations=1, smoothing=1",
+   "iou": 0.871,
+   "boundary_f": 0.9424,
+   "ms": 6.8794,
+   "iou_change": -0.0164,
+   "boundary_change": -0.0015
+  },
+  {
+   "method": "chan_vese",
+   "settings": "detail=256, max_shift=0.06, iterations=1, smoothing=1",
+   "iou": 0.8707,
+   "boundary_f": 0.9421,
+   "ms": 7.4522,
+   "iou_change": -0.0167,
+   "boundary_change": -0.0018
+  },
+  {
+   "method": "chan_vese",
+   "settings": "detail=512, max_shift=0.01, iterations=3, smoothing=1",
+   "iou": 0.856,
+   "boundary_f": 0.9418,
+   "ms": 12.2411,
+   "iou_change": -0.0314,
+   "boundary_change": -0.0021
+  },
+  {
+   "method": "chan_vese",
+   "settings": "detail=512, max_shift=0.01, iterations=3, smoothing=0",
+   "iou": 0.8515,
+   "boundary_f": 0.9443,
+   "ms": 6.931,
+   "iou_change": -0.0359,
+   "boundary_change": 0.0004
+  },
+  {
+   "method": "chan_vese",
+   "settings": "detail=512, max_shift=0.01, iterations=10, smoothing=0",
+   "iou": 0.8409,
+   "boundary_f": 0.9399,
+   "ms": 10.7292,
+   "iou_change": -0.0465,
+   "boundary_change": -0.0039
+  },
+  {
+   "method": "chan_vese",
+   "settings": "detail=512, max_shift=0.01, iterations=10, smoothing=1",
+   "iou": 0.8445,
+   "boundary_f": 0.9362,
+   "ms": 28.5616,
+   "iou_change": -0.0429,
+   "boundary_change": -0.0076
+  },
+  {
+   "method": "chan_vese",
+   "settings": "detail=512, max_shift=0.06, iterations=3, smoothing=1",
+   "iou": 0.8395,
+   "boundary_f": 0.9403,
+   "ms": 13.5876,
+   "iou_change": -0.0479,
+   "boundary_change": -0.0036
+  },
+  {
+   "method": "chan_vese",
+   "settings": "detail=256, max_shift=0.01, iterations=3, smoothing=1",
+   "iou": 0.8445,
+   "boundary_f": 0.9341,
+   "ms": 9.609,
+   "iou_change": -0.0429,
+   "boundary_change": -0.0098
+  },
+  {
+   "method": "chan_vese",
+   "settings": "detail=256, max_shift=0.01, iterations=3, smoothing=0",
+   "iou": 0.8389,
+   "boundary_f": 0.9389,
+   "ms": 6.2936,
+   "iou_change": -0.0485,
+   "boundary_change": -0.005
+  },
+  {
+   "method": "chan_vese",
+   "settings": "detail=512, max_shift=0.06, iterations=3, smoothing=0",
+   "iou": 0.8313,
+   "boundary_f": 0.945,
+   "ms": 8.653,
+   "iou_change": -0.0561,
+   "boundary_change": 0.0011
+  },
+  {
+   "method": "chan_vese",
+   "settings": "detail=256, max_shift=0.01, iterations=10, smoothing=0",
+   "iou": 0.837,
+   "boundary_f": 0.938,
+   "ms": 8.2326,
+   "iou_change": -0.0504,
+   "boundary_change": -0.0058
+  },
+  {
+   "method": "chan_vese",
+   "settings": "detail=256, max_shift=0.01, iterations=10, smoothing=1",
+   "iou": 0.8398,
+   "boundary_f": 0.9323,
+   "ms": 19.4501,
+   "iou_change": -0.0476,
+   "boundary_change": -0.0115
+  },
+  {
+   "method": "chan_vese",
+   "settings": "detail=256, max_shift=0.06, iterations=3, smoothing=1",
+   "iou": 0.8199,
+   "boundary_f": 0.9221,
+   "ms": 10.2376,
+   "iou_change": -0.0675,
+   "boundary_change": -0.0217
+  },
+  {
+   "method": "chan_vese",
+   "settings": "detail=256, max_shift=0.06, iterations=3, smoothing=0",
+   "iou": 0.8084,
+   "boundary_f": 0.9331,
+   "ms": 6.8361,
+   "iou_change": -0.079,
+   "boundary_change": -0.0107
+  },
+  {
+   "method": "chan_vese",
+   "settings": "detail=512, max_shift=0.06, iterations=10, smoothing=0",
+   "iou": 0.728,
+   "boundary_f": 0.8478,
+   "ms": 11.8003,
+   "iou_change": -0.1594,
+   "boundary_change": -0.0961
+  },
+  {
+   "method": "chan_vese",
+   "settings": "detail=512, max_shift=0.06, iterations=10, smoothing=1",
+   "iou": 0.754,
+   "boundary_f": 0.8208,
+   "ms": 29.3221,
+   "iou_change": -0.1334,
+   "boundary_change": -0.123
+  },
+  {
+   "method": "chan_vese",
+   "settings": "detail=256, max_shift=0.06, iterations=10, smoothing=1",
+   "iou": 0.7152,
+   "boundary_f": 0.7535,
+   "ms": 19.9797,
+   "iou_change": -0.1722,
+   "boundary_change": -0.1904
+  },
+  {
+   "method": "chan_vese",
+   "settings": "detail=256, max_shift=0.06, iterations=10, smoothing=0",
+   "iou": 0.6804,
+   "boundary_f": 0.7807,
+   "ms": 8.941,
+   "iou_change": -0.207,
+   "boundary_change": -0.1631
+  }
+ ]
+}

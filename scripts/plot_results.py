@@ -82,11 +82,13 @@ if r := newest("ablation-settings"):
           [[m, *(f"{rows[m, o, c]['top1']:.2f}" for c in ("0.0", "0.6", "light") for o in ("mean", "parts"))] for m in models])
 if r := newest("sequences"):
     m = r["methods"]
-    panels(list(m), [("Identity kept (more is better)", "recovered"), ("New taken for old (less is better)", "false_recovery_of_new_objects")], lambda n, k: m[n][k],
-           "After 3 seconds fully covered", "DAVIS 2017 validation videos with an inserted cover. Lines: 95 % interval over videos.", "pipeline.svg")
-    table(f"Benchmark 2 ({r['folder']})", ["Method", "Kept", "Wrong identity", "New identity", "Undecided", "New taken for old", "IDF1", "ID switches", "IoU", "Boundary F"],
+    shown = [n for n in m if "contour" not in n]  # contours change the masks, not the identity
+    panels(shown, [("Kept after 3 s\n(more is better)", "recovered"), ("New taken for old, 3 s\n(less is better)", "false_recovery_of_new_objects"),
+                   ("Kept, 10 min + restart\n(more is better)", "recovered_late"), ("New taken for old, 10 min\n(less is better)", "false_recovery_late")], lambda n, k: m[n][k],
+           "Identity after an occlusion", "DAVIS 2017 validation videos with an inserted cover. Lines: 95 % interval over videos.", "pipeline.svg")
+    table(f"Benchmark 2 ({r['folder']})", ["Method", "Kept", "Wrong identity", "New identity", "Undecided", "New taken for old", "Kept, 10 min + restart", "New taken for old, 10 min", "Frames named", "IDF1", "ID switches"],
           [[NAMES.get(n, n), cell(v["recovered"]), *(f"{v[k]['mean']:.2f}" for k in ("wrong_identity", "new_identity", "undecided")), cell(v["false_recovery_of_new_objects"]),
-            f"{v['idf1']:.2f}", v["id_switches"], f"{v['iou']['mean']:.3f}", f"{v['boundary_f']['mean']:.3f}"] for n, v in m.items()])
+            cell(v["recovered_late"]), cell(v["false_recovery_late"]), f"{v['frames_with_identity']:.2f}", f"{v['idf1']:.2f}", v["id_switches"]] for n, v in m.items() if "contour" not in n])
 if r := newest("contours"):
     table(f"Contours ({r['folder']})", ["Method", "IoU", "Dice", "Boundary F", "Extra jitter", "ms per frame"],
           [["SAM 3 alone" if n == "sam3" else NAMES[n], cell(v["iou"], 3), *(f"{v[k]['mean']:.3f}" for k in ("dice", "boundary_f", "jitter")), v["ms_contour_median"]] for n, v in r["methods"].items()])

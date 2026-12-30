@@ -1,0 +1,43 @@
+{
+ "id": "20261230-063515-contour-settings",
+ "kind": "contour-settings",
+ "title": "Settings of the active contours",
+ "created": 1798612515.8690739,
+ "status": "done",
+ "config": {
+  "method": "none",
+  "iterations": 40,
+  "elasticity": 0.015,
+  "rigidity": 1.0,
+  "smoothing": 1,
+  "edge_attraction": 1.0,
+  "balloon": 0.0,
+  "region_inside": 1.0,
+  "region_outside": 1.0,
+  "convergence": 0.1,
+  "detail": 256,
+  "max_shift": 0.06,
+  "temporal": false
+ },
+ "environment": {
+  "git_commit": "c86b10b-modified",
+  "python": "3.12.16",
+  "os": "Linux-6.17.0-1018-nvidia-aarch64-with-glibc2.41",
+  "machine": "aarch64",
+  "packages": {
+   "torch": "2.14.0+cu130",
+   "torchvision": "0.29.0+cu130",
+   "transformers": "5.27.1",
+   "diffusers": "0.44.0",
+   "numpy": "2.5.5",
+   "cv2": "5.1.0",
+   "skimage": "0.26.0",
+   "fastapi": "0.170.4"
+  },
+  "gpu": "NVIDIA GB10",
+  "driver": "580.159.03"
+ },
+ "dataset": "DAVIS 2017 train 480p",
+ "split": "train only",
+ "seconds": 82.2
+}

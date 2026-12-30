@@ -58,16 +58,19 @@ ExtractorName = Literal["diffusion", "dinov2", "clip", "sam3", "color_hist"]
 
 class ContourConfig(BaseModel):
     method: ContourMethod = "none"
-    iterations: int = Field(40, ge=1, le=500)
-    elasticity: float = Field(0.015, ge=0, le=5)  # Kass alpha
-    rigidity: float = Field(1.0, ge=0, le=50)  # Kass beta
+    # Defaults: best settings on the DAVIS training videos (`python -m arvl.evaluation contours`).
+    # SAM 3 masks are already good, so only gentle settings do no harm.
+    iterations: int = Field(3, ge=1, le=500)
+    elasticity: float = Field(0.0, ge=0, le=5)  # Kass alpha
+    rigidity: float = Field(0.1, ge=0, le=50)  # Kass beta
     smoothing: int = Field(1, ge=0, le=6)  # morphological smoothing steps
     edge_attraction: float = Field(1.0, ge=0, le=10)  # Kass w_edge / GAC advection
     balloon: float = Field(0.0, ge=-2, le=2)
     region_inside: float = Field(1.0, ge=0, le=10)  # Chan-Vese lambda1
     region_outside: float = Field(1.0, ge=0, le=10)  # Chan-Vese lambda2
     convergence: float = Field(0.1, ge=0.0001, le=5)
-    max_shift: float = Field(0.06, ge=0.005, le=0.5)  # band the contour may move in, share of object size
+    detail: int = Field(512, ge=96, le=1024)  # longest side of the crop the contour works on, in pixels
+    max_shift: float = Field(0.01, ge=0.005, le=0.5)  # band the contour may move in, share of object size
     temporal: bool = False  # start from the previous contour moved by optical flow
 
 

@@ -226,7 +226,7 @@ def methods(base: PipelineConfig) -> dict[str, tuple[str, PipelineConfig]]:
             c.features.primary, c.features.combine = "combined", list(feature)
         return c
 
-    edge = base.contour.method if base.contour.method != "none" else "morph_gac"
+    edge = base.contour.method if base.contour.method != "none" else "gac"
     best = base.features.combine
     return {
         "sam3": ("SAM 3 alone", make()),

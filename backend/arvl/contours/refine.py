@@ -28,7 +28,6 @@ from skimage.segmentation import (
 from ..config import ContourConfig
 from ..types import mask_iou
 
-ROI_MAX = 256  # contours run on a crop of at most this many pixels per side
 
 
 def edge_alignment(gray: np.ndarray, mask: np.ndarray) -> float:
@@ -60,7 +59,7 @@ def refine(
     pad = int(0.15 * size) + 6
     y0, y1 = max(ys[0] - pad, 0), min(ys[-1] + pad + 1, h)
     x0, x1 = max(xs[0] - pad, 0), min(xs[-1] + pad + 1, w)
-    scale = min(1.0, ROI_MAX / max(y1 - y0, x1 - x0))
+    scale = min(1.0, cfg.detail / max(y1 - y0, x1 - x0))
     shape = (max(int((x1 - x0) * scale), 8), max(int((y1 - y0) * scale), 8))
 
     def shrink(m):
