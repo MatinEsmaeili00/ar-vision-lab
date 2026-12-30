@@ -15,23 +15,24 @@ Legend: `[x]` done and checked on the DGX Spark · `[~]` in progress · `[ ]` no
 - [x] Convert the local `sam3.pt` for the streaming tracker, verify with real inference
 - [x] SAM 3 streaming adapter with bounded memory, tap to select
 - [x] Backend: sessions, pairing, auth, WebSocket frames, latest-frame queue
-- [~] iPhone page: camera, overlay, prompt box, tap to select
-- [ ] Mac dashboard: live view of the phone session, webcam, video upload
-- [ ] Performance panel
-- [ ] End-to-end test with a real browser and a real model
+- [x] iPhone page: camera, overlay, prompt box, tap to select (checked in a phone-sized Chromium; not yet on a real iPhone)
+- [x] Mac dashboard: live view of the phone session, webcam, video upload
+- [x] Performance panel
+- [x] End-to-end test with a real browser and a real model (`tests/e2e/run.sh`)
+- [ ] Try it on the real iPhone 18 (needs the private HTTPS address, see below)
 
 ## Phase 2 - Persistent identity (the research question)
 - [x] Feature extractors: diffusion, DINOv2, CLIP, SAM 3, color histogram
 - [x] Object memory: short-term, long-term, contextual (SQLite + vectors)
 - [x] Object state machine and identity recovery (unit tested, not yet measured on video)
-- [ ] Memory page
-- [ ] First measured comparison of the extractors
+- [x] Memory page
+- [~] First measured comparison of the extractors
 
 ## Phase 3 - Refinement and evaluation
 - [x] Active contours: Kass, GAC, morphological GAC, Chan-Vese
 - [x] Temporal: optical flow, Kalman, mask propagation
-- [~] Recording, annotation, replay (backend done)
-- [ ] Experiment runner, metrics, CSV/JSON export, graphs
+- [x] Recording, annotation, replay
+- [~] Experiment runner, metrics, CSV/JSON export, graphs
 
 ## Phase 4 - Later
 - [ ] Amodal completion

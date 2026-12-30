@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '../lib/api'
-import { drawResult, drawVirtual, fit, hit, STATE_TEXT, type Layers } from '../lib/draw'
+import { drawResult, drawVirtual, fit, hit, keepClear, STATE_TEXT, type Layers } from '../lib/draw'
 import { estimateShift, type Thumb } from '../lib/follow'
 import { FrameSender, type Link, type StreamStats } from '../lib/stream'
 import type { Config, Result, Seen } from '../lib/types'
@@ -68,7 +68,7 @@ function LiveCamera({ sid, onGone }: { sid: string; onGone: (why: string) => voi
   const video = useRef<HTMLVideoElement>(null), canvas = useRef<HTMLCanvasElement>(null)
   const sender = useRef<FrameSender | null>(null), stream = useRef<MediaStream | null>(null)
   const last = useRef<{ r: Result; at: number; thumb?: Thumb } | null>(null)
-  const drift = useRef(new Map<number, [number, number]>())
+  const drift = useRef(new Map<number, [number, number] | null>()) // null: covered since the last result
   const [on, setOn] = useState(false)
   const [starting, setStarting] = useState(false)
   const [error, setError] = useState('')
@@ -179,6 +179,7 @@ function LiveCamera({ sid, onGone }: { sid: string; onGone: (why: string) => voi
       if (c.width !== W || c.height !== H) Object.assign(c, { width: W, height: H })
       const g = c.getContext('2d')!
       g.clearRect(0, 0, W, H)
+      keepClear((document.querySelector('.status')?.getBoundingClientRect().bottom ?? 0) * dpr)
       const view = fit(W, H, v.videoWidth, v.videoHeight, true)
       const now = last.current, o = opts.current
       const sameShape = now && Math.abs(now.r.size[0] / now.r.size[1] - v.videoWidth / v.videoHeight) < 0.05
@@ -188,14 +189,15 @@ function LiveCamera({ sid, onGone }: { sid: string; onGone: (why: string) => voi
       if (fresh && o.follow && now.thumb && s && ticks++ % 2 === 0) {
         const cur = s.thumb(v)
         for (const x of now.r.objects.slice(0, 6)) {
-          const m = estimateShift(now.thumb, cur, x.box, drift.current.get(x.track_id))
-          drift.current.set(x.track_id, m ?? [0, 0])
+          const m = estimateShift(now.thumb, cur, x.box, drift.current.get(x.track_id) ?? undefined)
+          drift.current.set(x.track_id, m)
         }
       }
       if (o.virtual) drawVirtual(g, fresh ? now.r : null, view, place.current, t, o.behind, shift)
       if (fresh) {
         g.globalAlpha = age > 1200 ? Math.max(0, 1 - (age - 1200) / (STALE_MS - 1200)) : 1
-        drawResult(g, now.r, view, o.layers, dpr, shift, o.picked?.track_id)
+        const shown = o.follow ? { ...now.r, objects: now.r.objects.filter((x) => drift.current.get(x.track_id) !== null) } : now.r
+        drawResult(g, shown, view, o.layers, dpr, shift, o.picked?.track_id)
         g.globalAlpha = 1
       }
     }

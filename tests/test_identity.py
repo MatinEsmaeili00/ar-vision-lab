@@ -1,6 +1,7 @@
 from conftest import BLUE, GREEN, RED
 
 from arvl.reidentification.identity import IdentityManager, State
+from arvl.types import mask_box
 
 
 def run(m, scene, frames, t0=0.0, dt=0.1):
@@ -105,3 +106,32 @@ def test_frozen_memory_does_not_change(cfg, hub, store, scene):
     m = IdentityManager(cfg, hub, store)
     run(m, scene, [[(1, RED, 100, 120, 40)]] * 15)
     assert store.count() == 0
+
+
+def test_slow_covering_teaches_nothing(cfg, hub, store, scene):
+    """A card slides over the object. Neither its looks nor its motion may be learned from that."""
+    cfg.memory.refresh_s, cfg.memory.min_novelty = 0.2, 0.0
+    m = IdentityManager(cfg, hub, store)
+    _, t = run(m, scene, [[(1, RED, 160, 120, 40)]] * 15)
+    before = len(store.references(only(m).oid))
+    x = only(m).last_box
+    for i in range(1, 9):  # the visible part shrinks from the left
+        frame, dets = scene.draw((1, RED, 160, 120, 40))
+        edge = int(x[0] + (x[2] - x[0]) * i / 9)
+        dets[0].mask[:, :edge] = False
+        dets[0].box = mask_box(dets[0].mask)
+        t += 0.1
+        m.update(frame, dets, t)
+        if i == 1:
+            before = len(store.references(only(m).oid))  # a sliver missing is still a good view
+    assert len(store.references(only(m).oid)) == before
+    hidden = [o for o in run(m, scene, [[]] * 10, t + 0.1)[0][-1] if not o["observed"]][0]
+    center = (hidden["predicted_box"][0] + hidden["predicted_box"][2]) / 2
+    assert abs(center - 160) < 8
+
+
+def test_moving_away_is_not_called_covered(cfg, hub, store, scene):
+    m = IdentityManager(cfg, hub, store)
+    _, t = run(m, scene, [[(1, RED, 160, 120, 60)]] * 15)
+    run(m, scene, [[(1, RED, 160, 120, 60 - 3 * i)] for i in range(12)], t)
+    assert only(m).state == State.VISIBLE

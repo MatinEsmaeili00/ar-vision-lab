@@ -1,6 +1,7 @@
 export type Box = [number, number, number, number]
 
 export type State =
+  | 'new'
   | 'visible' | 'partially_occluded' | 'potentially_occluded' | 'fully_occluded' | 'out_of_view'
   | 'reappearance_candidate' | 'recovered' | 'lost' | 'identity_uncertain'
 

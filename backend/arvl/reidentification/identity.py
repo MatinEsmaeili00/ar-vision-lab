@@ -38,12 +38,14 @@ class State(str, Enum):
     POTENTIAL = "potentially_occluded"  # just went missing, reason not clear yet
     OCCLUDED = "fully_occluded"  # something covered it, or it vanished in mid-view: not observed
     OUT_OF_VIEW = "out_of_view"
+    NEW = "new"  # tracked, nothing in memory looks like it
     CANDIDATE = "reappearance_candidate"
     RECOVERED = "recovered"
     LOST = "lost"
     UNCERTAIN = "identity_uncertain"
 
 
+WHOLE = 0.88  # below this visible share a view is not used to learn looks or motion
 DOUBT = 0.1  # this far below the match threshold, a track is no longer believed
 
 SEEN = {State.VISIBLE, State.PARTIAL, State.RECOVERED}
@@ -62,7 +64,7 @@ class Live:
     last_seen: float = 0.0
     last_box: tuple = (0, 0, 0, 0)
     last_mask: np.ndarray | None = None
-    areas: deque = field(default_factory=lambda: deque(maxlen=30))
+    sizes: deque = field(default_factory=lambda: deque(maxlen=30))  # (area, box width, box height)
     missing: int = 0
     reason: str = ""
     kalman: BoxKalman | None = None
@@ -86,7 +88,7 @@ class Candidate:
     votes: deque = field(default_factory=lambda: deque(maxlen=30))
     looks: list = field(default_factory=list)
     frames: int = 0
-    state: State = State.CANDIDATE
+    state: State = State.NEW
     best: list = field(default_factory=list)
 
 
@@ -154,8 +156,7 @@ class IdentityManager:
             # while only a sliver is showing: a partial view says little about identity.
             if obj.returned is None or t - obj.returned > 5.0:
                 obj.returned = t
-            usual = float(np.median(obj.areas)) if obj.areas else 0
-            if d.area < 0.5 * usual and t - obj.returned < 2.0:
+            if self._visible_share(obj, d) < 0.5 and t - obj.returned < 2.0:
                 self._set(obj, State.CANDIDATE, t, "coming back, not enough visible yet")
                 return
             vec = self._features(frame, d, grid, [self.extractor])
@@ -172,9 +173,7 @@ class IdentityManager:
             obj.pending_frames, obj.returned = 0, None
         obj.missing = 0
 
-        usual = float(np.median(obj.areas)) if len(obj.areas) >= 5 else None
-        box_scale = self._scale_change(obj, d)
-        ratio = d.area / (usual * box_scale) if usual else 1.0
+        ratio = self._visible_share(obj, d)
         covered = self._touches_other(d, dets)
         edge = self._at_edge(d.box, frame.shape[:2])
         partial = ratio < self.cfg.recovery.partial_ratio and not edge
@@ -185,13 +184,15 @@ class IdentityManager:
             self._set(obj, State.VISIBLE, t, "cut by the frame edge" if edge else "")
 
         obj.last_seen, obj.last_box, obj.last_mask = t, d.box, d.mask
+        whole = ratio >= WHOLE
         if obj.kalman is None:
             obj.kalman = BoxKalman(d.box, t)
-        else:
+        elif whole:  # while something slides over the object its box shrinks: that is not motion
             obj.kalman.update(d.box, t)
         if not partial and not edge:
-            obj.areas.append(d.area)
-            self._maybe_store(obj, d, frame, t, grid)
+            obj.sizes.append((d.area, d.box[2] - d.box[0], d.box[3] - d.box[1]))
+            if whole:
+                self._maybe_store(obj, d, frame, t, grid)
         obj.unsaved += 1
         if t - obj.saved > 1.0:  # the database does not need every frame
             self.store.touch(obj.oid, t, self._norm(d.box, frame.shape), obj.unsaved)
@@ -287,6 +288,8 @@ class IdentityManager:
                 hit["appearance"] = hit["score"]
                 hit["score"] += r.spatial_weight * self._spatial(hit["id"], d.box, t, frame.shape[:2])
             c.best = hits[:5]
+            if c.state == State.NEW and len(c.votes) < r.votes and hits:
+                c.state = State.CANDIDATE  # there is something to compare with: undecided
             c.looks.append((d, vecs, quality))
             del c.looks[:-3]
             cands.append((c, d, quality))
@@ -320,6 +323,7 @@ class IdentityManager:
         elif winner is not None and winner != "ambiguous" and n >= r.votes:
             self._recover(winner, c, d, scores[winner] if winner in scores else None, frame, t, quality, grid)
         elif winner is None and n >= r.votes:
+            c.state = State.NEW
             self._enrol_when_stable(c, d, frame, t, quality, grid)
 
     def _recover(self, oid, c: Candidate, d, score, frame, t, quality, grid) -> None:
@@ -333,7 +337,7 @@ class IdentityManager:
         obj.track_id, obj.missing, obj.similarity = c.track_id, 0, score
         obj.recoveries += 1
         obj.kalman = BoxKalman(d.box, t)
-        obj.areas.clear()
+        obj.sizes.clear()
         obj.last_seen, obj.last_box, obj.last_mask = t, d.box, d.mask
         self.owner[c.track_id] = oid
         compared = self.compare(c)
@@ -354,9 +358,9 @@ class IdentityManager:
         }
 
     def _enrol_when_stable(self, c: Candidate, d, frame, t, quality, grid) -> None:
-        m = self.cfg.memory
+        m = self.cfg.memory  # a view cut by the frame edge is a poor first look: wait, but not forever
         if m.auto_remember and not m.frozen and c.frames >= 3 and quality >= min(m.min_quality, 0.45) \
-                and not self._at_edge(d.box, frame.shape[:2]) and self.store.count() < m.max_objects:
+                and (c.frames >= 20 or not self._at_edge(d.box, frame.shape[:2])) and self.store.count() < m.max_objects:
             self.remember(d, frame, t, grid)
 
     # ---- user actions ------------------------------------------------------
@@ -367,7 +371,7 @@ class IdentityManager:
         obj = self.live[oid] = Live(
             oid, d.label, self.store.get(oid)["name"], d.track_id, State.VISIBLE, t, t, d.box, d.mask)
         obj.kalman = BoxKalman(d.box, t)
-        obj.areas.append(d.area)
+        obj.sizes.append((d.area, d.box[2] - d.box[0], d.box[3] - d.box[1]))
         self.owner[d.track_id] = oid
         self.candidates.pop(d.track_id, None)
         self._store(obj, d, frame, t, observation_quality(frame, d), self._features(frame, d, grid), "enrolment")
@@ -429,12 +433,15 @@ class IdentityManager:
         return float(np.exp(-dist / (0.2 * np.hypot(*shape))) * np.exp(-(t - obj.last_seen) / 10.0))
 
     @staticmethod
-    def _scale_change(obj: Live, d: Detection) -> float:
-        """Moving away shrinks the box in both directions; being covered usually only in one."""
-        a, b = obj.last_box, d.box
-        rw = (b[2] - b[0]) / max(a[2] - a[0], 1)
-        rh = (b[3] - b[1]) / max(a[3] - a[1], 1)
-        return float(np.clip(max(rw, rh), 0.25, 4.0) ** 2) if abs(rw - rh) < 0.08 else 1.0
+    def _visible_share(obj: Live, d: Detection) -> float:
+        """Visible area / usual area. Moving nearer or farther scales both sides of the box alike
+        and is divided out; being covered usually shortens one side or eats into the shape."""
+        if len(obj.sizes) < 5:
+            return 1.0
+        area, bw, bh = np.percentile(np.array(obj.sizes), 75, axis=0)
+        rw, rh = (d.box[2] - d.box[0]) / max(bw, 1), (d.box[3] - d.box[1]) / max(bh, 1)
+        scale = rw * rh if abs(np.log(max(rw, 1e-3) / max(rh, 1e-3))) < 0.06 else 1.0
+        return float(d.area / (area * scale))
 
     @staticmethod
     def _touches_other(d: Detection, dets) -> bool:
@@ -476,7 +483,7 @@ class IdentityManager:
                 c = self.candidates.get(tid)
                 out.append({
                     "track_id": tid, "id": None, "name": None, "observed": True,
-                    "state": (c.state if c else State.CANDIDATE).value,
+                    "state": (c.state if c else State.NEW).value,
                     "candidates": c.best[:3] if c else [],
                 })
             else:

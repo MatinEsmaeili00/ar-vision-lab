@@ -86,19 +86,23 @@ def create_app(settings: Settings | None = None, model=None) -> FastAPI:
         loop = asyncio.get_running_loop()
         try:
             await loop.run_in_executor(GPU, model.load)
-            state["ready"] = True
             if not model.is_mock:
                 def warm():
                     import numpy as np
 
                     session = model.open_session()
                     session.set_prompts(["object"])
-                    for _ in range(2):
-                        session.step(np.full((540, 960, 3), 127, np.uint8))
+                    for i in range(4):  # compiles the encoder, then runs the tracker once
+                        frame = np.full((540, 960, 3), 127, np.uint8)
+                        frame[200:340, 400 + i * 5 : 560 + i * 5] = (200, 60, 40)
+                        session.step(frame)
+                        if i == 0:
+                            session.add_object_at(480, 270)
                     session.close()
                     for name in dict.fromkeys([sessions.default.features.primary, *sessions.default.features.compare]):
                         hub.get(name)
                 await loop.run_in_executor(GPU, warm)
+            state["ready"] = True
             log.info("ready")
         except Exception as exc:
             log.exception("model did not load")
@@ -329,8 +333,8 @@ def create_app(settings: Settings | None = None, model=None) -> FastAPI:
             x.viewers.pop(ws, None)
 
     # ---- object memory ------------------------------------------------------
-    @app.get("/api/memory", dependencies=[admin])
-    def memory():
+    def current() -> dict[str, dict]:
+        """What the running sessions know about each object right now."""
         now = {}
         for x in sessions.sessions.values():
             if x.pipeline:
@@ -338,6 +342,11 @@ def create_app(settings: Settings | None = None, model=None) -> FastAPI:
                     if o.oid not in now or o.last_seen > now[o.oid]["seen"]:
                         now[o.oid] = {"seen": o.last_seen, "state": o.state.value, "reason": o.reason, "track_id": o.track_id,
                                       "similarity": o.similarity, "switches": o.switches, "session": x.id}
+        return now
+
+    @app.get("/api/memory", dependencies=[admin])
+    def memory():
+        now = current()
         return [{**o, "now": now.get(o["id"])} for o in store.objects()]
 
     @app.get("/api/memory/{oid}", dependencies=[admin])
@@ -345,7 +354,7 @@ def create_app(settings: Settings | None = None, model=None) -> FastAPI:
         o = store.get(oid)
         if o is None:
             raise HTTPException(404, "Not in memory.")
-        return {**o, "references": store.references(oid), "events": store.events(oid, 60), "relations": store.relations(oid)}
+        return {**o, "now": current().get(oid), "references": store.references(oid), "events": store.events(oid, 60), "relations": store.relations(oid)}
 
     @app.get("/api/memory/ref/{rid}", dependencies=[admin])
     def memory_image(rid: str, what: str = "crop"):

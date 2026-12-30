@@ -4,6 +4,7 @@ import type { Box, Hidden, Result, Seen, State } from './types'
 export const PALETTE = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263']
 
 export const STATE_TEXT: Record<State, string> = {
+  new: 'new, not remembered yet',
   visible: 'visible',
   partially_occluded: 'partly covered',
   potentially_occluded: 'just disappeared',
@@ -16,9 +17,14 @@ export const STATE_TEXT: Record<State, string> = {
 }
 
 const slots = new Map<string, number>()
+let next = 0
 export function colorOf(o: { id: string | null; track_id?: number | null }): string {
-  const key = o.id ?? `t${o.track_id}`
-  if (!slots.has(key)) slots.set(key, slots.size)
+  const key = o.id ?? `t${o.track_id}`, before = `t${o.track_id}`
+  if (o.id && !slots.has(key) && slots.has(before)) { // just got its identity: keep its color
+    slots.set(key, slots.get(before)!)
+    slots.delete(before)
+  }
+  if (!slots.has(key)) slots.set(key, next++)
   return PALETTE[slots.get(key)! % PALETTE.length]
 }
 
@@ -51,11 +57,13 @@ export function tracePolygons(g: CanvasRenderingContext2D | Path2D, polys: numbe
 
 const rect = (b: Box, v: View): [number, number, number, number] => [v.x + b[0] * v.w, v.y + b[1] * v.h, (b[2] - b[0]) * v.w, (b[3] - b[1]) * v.h]
 
-function tag(g: CanvasRenderingContext2D, lines: string[], x: number, y: number, color: string, s: number, max: View) {
+function tag(g: CanvasRenderingContext2D, lines: string[], x: number, y: number, color: string, s: number, v: View) {
+  // Stay on the visible part of the picture: on the phone it is larger than the screen.
+  const L = Math.max(v.x, 0) + 2, T = Math.max(v.y, 0) + 2, R = Math.min(v.x + v.w, g.canvas.width) - 2
   g.font = `600 ${12 * s}px -apple-system, "SF Pro Text", "Segoe UI", system-ui, sans-serif`
   const w = Math.max(...lines.map((t) => g.measureText(t).width)) + 20 * s
   const h = (lines.length * 16 + 6) * s
-  const X = Math.max(max.x + 2, Math.min(x, max.x + max.w - w - 2)), Y = Math.max(max.y + 2, y - h - 4 * s)
+  const X = Math.max(L, Math.min(x, R - w)), Y = Math.max(T + top, y - h - 4 * s)
   g.fillStyle = 'rgba(16,18,20,.82)'
   g.beginPath()
   g.roundRect(X, Y, w, h, 5 * s)
@@ -131,6 +139,10 @@ function drawHidden(g: CanvasRenderingContext2D, o: Hidden, v: View, s: number) 
   g.setLineDash([])
   tag(g, [o.name, `expected here, ${STATE_TEXT[o.state]} ${o.missing_s.toFixed(0)} s`], x, y, color, s, v)
 }
+
+/** Room at the top of the canvas that labels leave free (the phone's status line). */
+let top = 0
+export const keepClear = (px: number) => { top = px }
 
 /** Even-odd hit test in frame coordinates (0..1). */
 export function hit(r: Result, x: number, y: number): Seen | null {

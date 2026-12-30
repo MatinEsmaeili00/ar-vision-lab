@@ -164,6 +164,10 @@ function Watch({ info, act }: { info: SessionInfo; act: (f: () => Promise<any>) 
     return () => { stop = true; ws?.close() }
   }, [info.id])
 
+  // Words typed on the phone appear here too, unless someone is typing here.
+  const words = config.prompts.join(', '), field = useRef<HTMLInputElement>(null)
+  useEffect(() => { if (document.activeElement !== field.current) setText(words) }, [words])
+
   const patch = useCallback((p: any) => act(() => api(`${base}/config`, 'PATCH', p)), [act, base])
   const tap = (x: number, y: number) => {
     const o = result && hit(result, x, y)
@@ -175,7 +179,7 @@ function Watch({ info, act }: { info: SessionInfo; act: (f: () => Promise<any>) 
     <div className="watch">
       <section>
         <form className="search" onSubmit={(e) => { e.preventDefault(); patch({ prompts: text.split(',').map((t) => t.trim()).filter(Boolean) }) }}>
-          <input value={text} onChange={(e) => setText(e.target.value)} placeholder="What to find: cup, bottle, chair" aria-label="What to find" />
+          <input ref={field} value={text} onChange={(e) => setText(e.target.value)} placeholder="What to find: cup, bottle, chair" aria-label="What to find" />
           <button className="primary">Find</button>
           <button type="button" className={info.recording ? 'recording' : ''} onClick={() => act(() => api(`${base}/record?on=${!info.recording}&name=${encodeURIComponent(info.name)}`, 'POST'))}>{info.recording ? 'Stop recording' : 'Record'}</button>
           <button type="button" onClick={() => act(() => api(base, 'DELETE'))}>End session</button>
@@ -222,7 +226,7 @@ function Canvas({ title, frame, result, view, selected, onTap }: { title: string
   }, [frame, result, view, selected])
   return (
     <figure className="view">
-      <canvas ref={ref} style={frame ? undefined : { aspectRatio: '16 / 9' }} onClick={(e) => { const b = e.currentTarget.getBoundingClientRect(); onTap((e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height) }} />
+      <canvas ref={ref} style={frame ? { maxWidth: `calc(68vh * ${(frame.width / frame.height).toFixed(4)})` } : { aspectRatio: '16 / 9' }} onClick={(e) => { const b = e.currentTarget.getBoundingClientRect(); onTap((e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height) }} />
       <figcaption>{title}</figcaption>
     </figure>
   )
